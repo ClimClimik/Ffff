@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="ru" data-season="summer">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WenCube</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="WenCube — сервер Minecraft Bedrock и Pocket Edition. Донат, скачать Minecraft, контакты.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: sticky bar → hero with IP + pixel ground strip → shop (tabs + grid) → how to play (3 platforms + steps) → contacts → footer.
+   Two seasons (summer / winter) switch every token below; both are deliberately dark worlds. */
+:root {
+  color-scheme: dark;
+  --font-display: "Unbounded", "Manrope", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+
+  /* summer — sunset over the server */
+  --bg: #140a0f;
+  --bg-deep: #0b0609;
+  --glow-a: rgba(255, 118, 20, .55);
+  --glow-b: rgba(104, 38, 210, .50);
+  --glow-c: rgba(255, 176, 60, .28);
+  --ink: #fff3e8;
+  --muted: #c7a597;
+  --card: rgba(255, 236, 224, .055);
+  --card-hover: rgba(255, 236, 224, .09);
+  --line: rgba(255, 196, 160, .14);
+  --accent: #ff8a1f;
+  --accent-2: #ffb347;
+  --on-accent: #1d0c03;
+  --price: #7fe27a;
+  --ground-top: #5cb83a;
+  --ground-top-2: #4a9c2d;
+  --ground: #7a4f2c;
+  --ground-2: #6a4324;
+  --particle: 255, 170, 70;
+  --radius: 14px;
+}
+html[data-season="winter"] {
+  --bg: #070c1b;
+  --bg-deep: #04070f;
+  --glow-a: rgba(60, 160, 255, .45);
+  --glow-b: rgba(130, 80, 255, .42);
+  --glow-c: rgba(170, 230, 255, .20);
+  --ink: #eef6ff;
+  --muted: #9db0c9;
+  --card: rgba(220, 240, 255, .055);
+  --card-hover: rgba(220, 240, 255, .09);
+  --line: rgba(180, 220, 255, .15);
+  --accent: #6cd2ff;
+  --accent-2: #c2eeff;
+  --on-accent: #031426;
+  --price: #8ff5cf;
+  --ground-top: #f3f8ff;
+  --ground-top-2: #d5e4f5;
+  --ground: #6d4a2c;
+  --ground-2: #5c3d23;
+  --particle: 235, 245, 255;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.55 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color .6s ease;
+}
+body::before { /* safe-area band above the sticky bar */
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg-deep);
+}
+.sky {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 8% 12%, var(--glow-a), transparent 70%),
+    radial-gradient(55% 60% at 95% 30%, var(--glow-b), transparent 70%),
+    radial-gradient(50% 45% at 55% 105%, var(--glow-c), transparent 70%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  transition: opacity .6s ease;
+}
+#particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+a { color: inherit; }
+img, svg, canvas { max-width: 100%; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; border-radius: 6px; }
+
+.wrap {
+  width: 100%; max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- top bar ---------- */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: color-mix(in srgb, var(--bg-deep) 72%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.bar .wrap { display: flex; align-items: center; gap: 20px; padding-block: 12px; }
+.logo {
+  display: flex; align-items: center; gap: 10px; text-decoration: none;
+  font: 900 20px/1 var(--font-display); letter-spacing: .04em;
+}
+.logo .cube { width: 28px; height: 28px; image-rendering: pixelated; }
+.logo b { color: var(--accent); font-weight: 900; }
+.nav { display: flex; gap: 4px; margin-left: auto; }
+.nav a {
+  text-decoration: none; color: var(--muted); font-weight: 700; font-size: 14px;
+  padding: 8px 12px; border-radius: 10px; transition: color .2s, background .2s;
+}
+.nav a:hover { color: var(--ink); background: var(--card); }
+.season {
+  display: flex; padding: 3px; gap: 2px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--line);
+}
+.season button {
+  display: flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+  padding: 6px 10px; border-radius: 9px; background: transparent; color: var(--muted);
+  font-weight: 700; font-size: 13px;
+}
+.season button svg { width: 16px; height: 16px; }
+.season button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+@media (max-width: 760px) {
+  .nav { display: none; }
+  .season { margin-left: auto; }
+  .season .lbl { display: none; }
+}
+
+/* ---------- hero ---------- */
+.hero { position: relative; padding-top: 72px; text-align: left; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 700 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-2);
+}
+.eyebrow .dot { width: 8px; height: 8px; background: var(--price); box-shadow: 0 0 12px var(--price); }
+.hero h1 {
+  margin: 16px 0 14px; font: 900 clamp(44px, 8vw, 92px)/.95 var(--font-display); letter-spacing: -.01em;
+  text-wrap: balance;
+  text-shadow: 0 6px 40px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.hero h1 span { color: var(--accent); }
+.hero p.lead { margin: 0 0 28px; color: var(--muted); font-size: 18px; max-width: 46ch; }
+.ip-card {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px;
+}
+.ip {
+  display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.ip small { display: block; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.ip code { font: 400 14px/1.6 var(--font-pixel); color: var(--ink); word-break: break-all; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; cursor: pointer; text-decoration: none;
+  padding: 12px 20px; border-radius: 12px; font-weight: 800; font-size: 15px;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  color: var(--on-accent);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 10px 30px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: transform .12s ease, box-shadow .12s ease, filter .2s;
+}
+.btn:hover { filter: brightness(1.06); }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+.btn.ghost:hover { background: var(--card-hover); }
+.btn.small { padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+.btn svg { width: 18px; height: 18px; }
+
+.status {
+  display: grid; gap: 12px; padding: 22px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+}
+.status-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.status-row span { color: var(--muted); font-size: 14px; }
+.status-row strong { font: 700 15px var(--font-display); font-variant-numeric: tabular-nums; }
+.status .big { font: 900 48px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--price); }
+.status .bar-meter { height: 10px; background: color-mix(in srgb, var(--ink) 10%, transparent); display: flex; gap: 2px; padding: 2px; }
+.status .bar-meter i { flex: 1; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.status .bar-meter i.on { background: var(--price); }
+.status hr { border: 0; border-top: 1px dashed var(--line); margin: 4px 0; width: 100%; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-2); }
+
+#ground { display: block; width: 100%; height: 48px; margin-top: 64px; image-rendering: pixelated; }
+
+@media (max-width: 860px) {
+  .hero { padding-top: 40px; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
+}
+
+/* ---------- sections ---------- */
+section.block { padding-block: 72px; }
+#donate { background: linear-gradient(180deg, color-mix(in srgb, var(--ground-2) 35%, var(--bg-deep)) 0, color-mix(in srgb, var(--bg-deep) 85%, transparent) 160px, color-mix(in srgb, var(--bg-deep) 55%, transparent) 520px); }
+#play { background: color-mix(in srgb, var(--bg-deep) 82%, transparent); }
+#contacts { background: color-mix(in srgb, var(--bg-deep) 50%, transparent); }
+footer { background: var(--bg-deep); }
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
+.section-head h2 { margin: 6px 0 0; font: 900 clamp(32px, 5vw, 52px)/1 var(--font-display); text-wrap: balance; }
+.section-head p { margin: 8px 0 0; color: var(--muted); max-width: 52ch; }
+
+/* shop */
+.shop-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.currency {
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+}
+.currency label { color: var(--muted); font-size: 13px; font-weight: 700; }
+.currency select {
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink);
+  font: 700 14px var(--font-body); padding: 7px 30px 7px 10px; border-radius: 8px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.currency select option { background: var(--bg); color: var(--ink); }
+
+.tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; margin-bottom: 22px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+}
+.tabs button {
+  border: 0; cursor: pointer; padding: 12px 8px; border-radius: 12px; background: transparent;
+  color: var(--muted); font-weight: 800; font-size: 15px; transition: background .2s, color .2s;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+.item {
+  position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 16px; align-items: center;
+  padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line);
+  transition: transform .2s ease, background .2s ease, border-color .2s;
+}
+.item:hover { transform: translateY(-3px); background: var(--card-hover); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.item .ico {
+  grid-row: span 2; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 14px;
+  background: color-mix(in srgb, var(--tier, var(--accent)) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier, var(--accent)) 30%, transparent);
+}
+.item .ico svg { width: 40px; height: 40px; shape-rendering: crispEdges; }
+.item h3 { margin: 0; font: 700 18px/1.2 var(--font-display); }
+.item .price { font: 800 17px var(--font-body); color: var(--price); font-variant-numeric: tabular-nums; }
+.item .price s { color: var(--muted); font-weight: 600; font-size: 14px; margin-left: 6px; }
+.item .tag {
+  position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: 4px 8px; border-radius: 6px; background: var(--accent); color: var(--on-accent);
+}
+.item .actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+.item .info-btn {
+  width: 42px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink);
+  font: 400 12px var(--font-pixel);
+}
+.item .info-btn:hover { background: var(--card-hover); }
+.shop-note { margin-top: 18px; color: var(--muted); font-size: 13px; }
+
+/* how to play */
+.platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .platforms { grid-template-columns: 1fr; } }
+.platform {
+  display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 18px;
+  background: var(--card); border: 1px solid var(--line);
+}
+.platform .p-ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-2); }
+.platform .p-ico svg { width: 24px; height: 24px; }
+.platform h3 { margin: 4px 0 0; font: 700 20px var(--font-display); }
+.platform p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+.platform .btn { align-self: flex-start; }
+
+.steps { margin-top: 40px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+.steps h3 { margin: 0 0 8px; font: 700 26px/1.15 var(--font-display); text-wrap: balance; }
+.steps > div > p { color: var(--muted); margin: 0; }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+.steps li {
+  counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start;
+  padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line);
+}
+.steps li::before {
+  content: counter(s); display: grid; place-items: center; width: 40px; height: 40px;
+  font: 400 14px var(--font-pixel); background: var(--accent); color: var(--on-accent);
+}
+.steps li b { display: block; }
+.steps li span { color: var(--muted); font-size: 14px; }
+.steps li code { font: 400 12px var(--font-pixel); color: var(--accent-2); word-break: break-all; }
+
+/* contacts */
+.socials { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.social {
+  display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; text-decoration: none;
+  background: var(--card); border: 1px solid var(--line); transition: transform .2s, background .2s, border-color .2s;
+}
+.social:hover { transform: translateY(-3px); background: var(--card-hover); border-color: var(--brand); }
+.social .s-ico { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: var(--brand); color: #fff; }
+.social .s-ico svg { width: 24px; height: 24px; }
+.social b { display: block; font-size: 16px; }
+.social span { color: var(--muted); font-size: 13px; }
+.social .arrow { margin-left: auto; color: var(--muted); }
+
+footer { padding-block: 32px 40px; border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; color: color-mix(in srgb, var(--ink) 70%, transparent); font-size: 13px; }
+footer a { color: inherit; }
+
+/* dialog */
+dialog {
+  width: min(480px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 22px;
+  background: var(--bg); color: var(--ink);
+  box-shadow: 0 30px 80px rgba(0,0,0,.6);
+}
+dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
+.dlg { padding: 24px; display: grid; gap: 16px; }
+.dlg-head { display: flex; gap: 14px; align-items: center; }
+.dlg-head .ico { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--tier, var(--accent)) 16%, transparent); }
+.dlg-head .ico svg { width: 36px; height: 36px; shape-rendering: crispEdges; }
+.dlg-head h3 { margin: 0; font: 700 22px var(--font-display); }
+.dlg-head .price { color: var(--price); font-weight: 800; }
+.dlg .close { margin-left: auto; align-self: start; border: 0; background: var(--card); width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 18px; }
+.perks { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.perks li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.perks li::before { content: ""; width: 8px; height: 8px; background: var(--price); transform: translateY(-1px); }
+.perks code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent-2); font-size: 14px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 13px; font-weight: 700; color: var(--muted); }
+.field input {
+  width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font: 600 16px var(--font-body);
+}
+.field input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.field .err { color: #ff8f8f; font-size: 13px; min-height: 1em; }
+.methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.methods label {
+  display: grid; place-items: center; padding: 10px 6px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center;
+}
+.methods input { position: absolute; opacity: 0; pointer-events: none; }
+.methods input:checked + label { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.methods input:focus-visible + label { outline: 2px solid var(--accent-2); }
+.total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px dashed var(--line); }
+.total strong { font: 900 24px var(--font-display); color: var(--price); font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); }
+.ok { padding: 14px; border-radius: 12px; background: color-mix(in srgb, var(--price) 14%, transparent); color: var(--ink); font-size: 14px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
+  padding: 12px 18px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 800;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="WenCube — наверх">
+      <svg class="cube" viewBox="0 0 8 8" aria-hidden="true" id="logoCube"></svg>
+      <span>WEN<b>CUBE</b></span>
+    </a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#donate">Донат</a>
+      <a href="#play">Как играть</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="season" role="group" aria-label="Оформление">
+      <button type="button" data-season="summer" aria-pressed="true">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM5 4h6v1h1v6h-1v1H5v-1H4V5h1z"/></svg>
+        <span class="lbl">Лето</span>
+      </button>
+      <button type="button" data-season="winter" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 0h2v16H7zM0 7h16v2H0zM5 1h2v2H5zM9 1h2v2H9zM5 13h2v2H5zM9 13h2v2H9zM1 5h2v2H1zM1 9h2v2H1zM13 5h2v2h-2zM13 9h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2z"/></svg>
+        <span class="lbl">Зима</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Minecraft Bedrock · Pocket Edition</span>
+        <h1>Играй на <span>WenCube</span></h1>
+        <p class="lead" id="heroLead">Сервер для телефона, планшета, Windows и консолей. Заходи с любого устройства, где есть Minecraft Bedrock.</p>
+        <div class="ip-card">
+          <div class="ip">
+            <div>
+              <small>IP · порт</small>
+              <code id="ipText">play.wencube.ru:19132</code>
+            </div>
+          </div>
+          <button class="btn" type="button" id="copyIp">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 1h9v10h-2V3H5zM2 5h9v10H2zm2 2v6h5V7z"/></svg>
+            Скопировать IP
+          </button>
+          <a class="btn ghost" href="#play">Как зайти</a>
+        </div>
+      </div>
+      <aside class="status" aria-label="Статус сервера">
+        <div class="status-row"><span>Сейчас играют</span><strong id="stState">проверяем…</strong></div>
+        <div class="big" id="stOnline">—</div>
+        <div class="bar-meter" id="stMeter" aria-hidden="true"></div>
+        <div class="status-row"><span>Слотов</span><strong id="stMax">—</strong></div>
+        <div class="status-row"><span>Версия</span><strong id="stVer">—</strong></div>
+        <hr>
+        <div class="badges">
+          <span class="badge">Android</span><span class="badge">iOS</span><span class="badge">Windows</span><span class="badge">Xbox · PS · Switch</span>
+        </div>
+      </aside>
+    </div>
+    <canvas id="ground" aria-hidden="true"></canvas>
+  </section>
+
+    <section class="block" id="donate">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Магазин сервера</span>
+          <h2>Донат</h2>
+          <p>Привилегия выдаётся сразу после оплаты, если ты в этот момент на сервере. Иначе — при следующем входе.</p>
+        </div>
+        <div class="shop-tools">
+          <div class="currency">
+            <label for="currency">Валюта</label>
+            <select id="currency">
+              <option value="RUB">₽ Рубль</option>
+              <option value="BYN">Br Бел. рубль</option>
+              <option value="KZT">₸ Тенге</option>
+              <option value="UAH">₴ Гривна</option>
+              <option value="USD">$ Доллар</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Категории">
+        <button role="tab" id="tab-ranks" aria-controls="panel" aria-selected="true" data-cat="ranks">Привилегии</button>
+        <button role="tab" id="tab-cases" aria-controls="panel" aria-selected="false" data-cat="cases" tabindex="-1">Кейсы</button>
+        <button role="tab" id="tab-other" aria-controls="panel" aria-selected="false" data-cat="other" tabindex="-1">Другое</button>
+      </div>
+      <div class="grid" id="panel" role="tabpanel" aria-labelledby="tab-ranks"></div>
+      <p class="shop-note">Цены в других валютах — по примерному курсу, точная сумма будет на странице оплаты. Привилегии выдаются навсегда.</p>
+    </div>
+  </section>
+
+  <section class="block" id="play">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Скачать Minecraft</span>
+          <h2>Как начать играть</h2>
+          <p>Нужен Minecraft Bedrock Edition (на телефоне его называют Pocket Edition). Java-версия с ПК к серверу не подключится.</p>
+        </div>
+      </div>
+
+      <div class="platforms">
+        <article class="platform">
+          <div class="p-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 4h8v1h1v8h-1v1H4v-1H3V5h1zm1 3v1h2V7zm4 0v1h2V7zM3 1h1v1h1v1H3zm9 0h1v2h-2V2h1zM1 6h1v5H1zm13 0h1v5h-1z"/></svg></div>
+          <h3>Android</h3>
+          <p>Скачай Minecraft в Google Play и войди в аккаунт Microsoft, чтобы играть с друзьями.</p>
+          <a class="btn small" id="dl-android" href="https://play.google.com/store/apps/details?id=com.mojang.minecraftpe" target="_blank" rel="noopener">Google Play</a>
+        </article>
+        <article class="platform">
+          <div class="p-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9 0h2v1h-1v1H9v1H8V1h1zM4 4h3v1h2V4h3v1h1v2h-1v3h1v2h-1v2h-1v1H9v-1H7v1H5v-1H4v-2H3V5h1z"/></svg></div>
+          <h3>iPhone и iPad</h3>
+          <p>Minecraft есть в App Store. После установки зайди в аккаунт Microsoft прямо в игре.</p>
+          <a class="btn small" id="dl-ios" href="https://apps.apple.com/app/minecraft/id479516143" target="_blank" rel="noopener">App Store</a>
+        </article>
+        <article class="platform">
+          <div class="p-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2h6v5H1zm8 0h6v5H9zM1 9h6v5H1zm8 0h6v5H9z"/></svg></div>
+          <h3>Windows 10 / 11</h3>
+          <p>Нужна версия «Minecraft для Windows» (Bedrock). Ставится через Minecraft Launcher или Microsoft Store.</p>
+          <a class="btn small" id="dl-win" href="https://www.minecraft.net/download" target="_blank" rel="noopener">minecraft.net</a>
+        </article>
+      </div>
+
+      <div class="steps">
+        <div>
+          <h3>Как зайти на сервер</h3>
+          <p>Пять шагов, займёт минуту. На консолях добавить сервер вручную нельзя — подойдёт приложение-посредник вроде BedrockTogether или вход через друга.</p>
+        </div>
+        <ol>
+          <li><div><b>Открой Minecraft</b><span>Подойдёт любое устройство с Bedrock.</span></div></li>
+          <li><div><b>Нажми «Играть» → вкладка «Серверы»</b><span>Пролистай список вниз.</span></div></li>
+          <li><div><b>Нажми «Добавить сервер»</b><span>Название можно любое, например WenCube.</span></div></li>
+          <li><div><b>Впиши адрес и порт</b><span>Адрес <code class="js-host">play.wencube.ru</code>, порт <code class="js-port">19132</code></span></div></li>
+          <li><div><b>Сохрани и подключайся</b><span>Сервер появится в списке. Увидимся в игре!</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="contacts">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Мы на связи</span>
+          <h2>Контакты</h2>
+          <p>Новости, ивенты и розыгрыши — в наших соцсетях. По вопросам доната и жалобам пиши в поддержку.</p>
+        </div>
+      </div>
+      <div class="socials" id="socials"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> WenCube. Не является официальным продуктом Minecraft. Не одобрено Mojang или Microsoft.</span>
+    <span><a href="#donate">Донат</a> · <a href="#play">Скачать</a> · <a href="#contacts">Контакты</a></span>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg" id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  /* ============ НАСТРОЙКИ — правь здесь ============ */
+  const CONFIG = {
+    host: "play.wencube.ru",          // TODO: точный IP от заказчика
+    port: 19132,
+    maxSlots: 200,
+    // примерные курсы к рублю, TODO: уточнить или брать с платёжки
+    currencies: {
+      RUB: { rate: 1,     sign: "₽",  dec: 0 },
+      BYN: { rate: 0.034, sign: "Br", dec: 2 },
+      KZT: { rate: 5.3,   sign: "₸",  dec: 0 },
+      UAH: { rate: 0.44,  sign: "₴",  dec: 0 },
+      USD: { rate: 0.011, sign: "$",  dec: 2 },
+    },
+    socials: [ // TODO: реальные ссылки
+      { name: "ВКонтакте", handle: "vk.com/wencube",     url: "https://vk.com/wencube",     brand: "#0077ff", icon: "vk" },
+      { name: "Telegram",  handle: "@wencube",           url: "https://t.me/wencube",       brand: "#229ed9", icon: "tg" },
+      { name: "Discord",   handle: "Сервер сообщества",  url: "https://discord.gg/wencube", brand: "#5865f2", icon: "ds" },
+      { name: "YouTube",   handle: "@wencube",           url: "https://youtube.com/@wencube", brand: "#ff2d2d", icon: "yt" },
+      { name: "TikTok",    handle: "@wencube",           url: "https://tiktok.com/@wencube", brand: "#ee1d52", icon: "tt" },
+      { name: "Поддержка", handle: "Донат, жалобы, баги", url: "https://t.me/wencube_support", brand: "#2fb36b", icon: "help" },
+    ],
+  };
+
+  /* Пиксельные иконки 8×8: буква = цвет из палитры */
+  const PAL = {
+    W:"#eef4f7", L:"#9fb3bf", S:"#5f7480", G:"#e0a530", B:"#7a4a22", D:"#4a2c14",
+    A:"#3f7ae0", a:"#9cc1ff", R:"#e0412f", r:"#a3241a", K:"#1b1b1f", Y:"#ffd23f", O:"#f08a1c",
+    P:"#2b9a86", p:"#7fe8bf", C:"#5fe4ef", c:"#c8fbff", V:"#9b59e8", v:"#d7b8ff", E:"#3dd16b", e:"#a6f5b8",
+  };
+  const SPRITES = {
+    sword:  ["......WW",".....WLW","....WLW.","...WLW..",".G.LW...","..GG....",".BDGG...","B.....G."],
+    axe:    ["..SLL...",".SLWWL..",".SLWWLB.","..SLLB..","....B...","...B....","..D.....",".D......"],
+    shield: [".AAAAAA.","AaaAAaaA","AaaAAaaA","AAAAAAAA","AaaAAaaA",".AaAAaA.","..AAAA..","...AA..."],
+    tnt:    ["....Y...","...K....","RRRRRRRR","rRrRrRrR","WWWWWWWW","WKWKKWKW","RRRRRRRR","rRrRrRrR"],
+    eye:    ["..PPPP..",".PppppP.","PpCCCCpP","PpCKKCpP","PpCKKCpP","PpCCCCpP",".PppppP.","..PPPP.."],
+    crown:  ["........","Y..YY..Y","YY.YY.YY","YYYYYYYY","YRYYYYAY","YYYYYYYY","OOOOOOOO","........"],
+    skull:  [".WWWWWW.","WWWWWWWW","WKKWWKKW","WKKWWKKW","WWWKKWWW",".WWWWWW.",".WKWKWK.","..WWWW.."],
+    flame:  ["...R....","..RO..R.","..ROR.R.",".ROYOROR","ROYYYOR.","ROYWYOR.",".ROYYOR.","..RRRR.."],
+    gem:    ["........",".CCCCCC.","CccCCCcC","CcCCCCcC",".CCCCcC.","..CCcC..","...CC...","........"],
+    chest:  ["BBBBBBBB","BOOOOOOB","BOOOOOOB","DDDLLDDD","BOOLLOOB","BOOOOOOB","BOOOOOOB","DDDDDDDD"],
+    chestV: ["VVVVVVVV","VvvvvvvV","VvvvvvvV","VVVYYVVV","VvvYYvvV","VvvvvvvV","VvvvvvvV","VVVVVVVV"],
+    chestC: ["CCCCCCCC","CccccccC","CccccccC","CCCYYCCC","CccYYccC","CccccccC","CccccccC","CCCCCCCC"],
+    key:    [".YYY....","Y...Y...","Y...Y...",".YYYYYYY","......Y.","....Y.Y.","....Y...","........"],
+    coin:   ["..YYYY..",".YOOOOY.","YOYYYYOY","YOYOOYOY","YOYOOYOY","YOYYYYOY",".YOOOOY.","..YYYY.."],
+    unban:  ["..EEEE..",".E....E.","E......E","E.e..e.E","E..ee..E","E......E",".E....E.","..EEEE.."],
+    mute:   ["...A....","..AA..R.",".aAA.R.R","aaAA..R.","aaAA.R.R",".aAA....","..AA....","...A...."],
+    grass:  ["EEEEEEEE","EeEEeEEe","BEBBEBEB","BBDBBBDB","BDBBBDBB","BBBDBBBB","DBBBBDBB","BBBBBBBB"],
+  };
+  const sprite = (name) => {
+    const rows = SPRITES[name] || SPRITES.grass;
+    let rects = "";
+    rows.forEach((row, y) => { for (let x = 0; x < 8; x++) { const ch = row[x]; if (ch && ch !== "." && PAL[ch]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`; } });
+    return `<svg viewBox="0 0 8 8" aria-hidden="true">${rects}</svg>`;
+  };
+
+  /* ============ ТОВАРЫ ============ */
+  // perks — пример, TODO: заказчик присылает реальный список команд/возможностей
+  const SHOP = {
+    ranks: [
+      { id:"gladiator", name:"Гладиатор",  price:30,   icon:"sword",  tier:"#c7d3da", perks:["Префикс [Гладиатор] в чате","Набор <code>/kit gladiator</code> раз в сутки","2 точки дома <code>/sethome</code>","Цветной ник в чате"] },
+      { id:"berserk",   name:"Берсерк",    price:80,   icon:"axe",    tier:"#a7b7c2", perks:["Всё от Гладиатора","Верстак в кармане <code>/craft</code>","3 точки дома","Набор <code>/kit berserk</code>"] },
+      { id:"avenger",   name:"Авенджер",   price:190,  icon:"shield", tier:"#3f7ae0", perks:["Всё от Берсерка","Эндер-сундук <code>/ec</code>","Починка предмета в руке <code>/repair</code>","5 точек дома"] },
+      { id:"destroyer", name:"Деструер",   price:300,  icon:"tnt",    tier:"#e0412f", perks:["Всё от Авенджера","Полёт в лобби <code>/fly</code>","Отключение голода <code>/feed</code>","Набор <code>/kit destroyer</code>"] },
+      { id:"void",      name:"Войд",       price:500,  icon:"eye",    tier:"#2b9a86", perks:["Всё от Деструера","Лечение <code>/heal</code>","Ночное зрение <code>/nv</code>","8 точек дома"] },
+      { id:"emperor",   name:"Император",  price:700,  icon:"crown",  tier:"#ffd23f", perks:["Всё от Войда","Телепорт к игроку без запроса","Смена времени у себя <code>/ptime</code>","Набор <code>/kit emperor</code>"], tag:"Хит" },
+      { id:"rage",      name:"Рейдж",      price:1000, icon:"skull",  tier:"#eef4f7", perks:["Всё от Императора","Невидимость в лобби <code>/vanish</code>","12 точек дома","Уникальный цвет префикса"] },
+      { id:"phoenix",   name:"Феникс",     price:1200, icon:"flame",  tier:"#f08a1c", perks:["Всё от Рейджа","Сохранение вещей после смерти","Возврат на место смерти <code>/back</code>","Набор <code>/kit phoenix</code>"] },
+      { id:"aristocrat",name:"Аристократ", price:1500, icon:"gem",    tier:"#5fe4ef", perks:["Все возможности сервера","Безлимит точек дома","Приоритетный вход при полном онлайне","Набор <code>/kit aristocrat</code>"], tag:"Максимум" },
+    ],
+    cases: [
+      { id:"case-common", name:"Обычный кейс",    price:49,  icon:"chest",  tier:"#f08a1c", perks:["Шанс выбить привилегию до Авенджера","Ресурсы и игровая валюта","Выдаётся в <code>/cases</code>"] },
+      { id:"case-rare",   name:"Редкий кейс",     price:149, icon:"chestV", tier:"#9b59e8", perks:["Шанс выбить привилегию до Императора","Редкие наборы","Выдаётся в <code>/cases</code>"] },
+      { id:"case-legend", name:"Легендарный кейс",price:349, icon:"chestC", tier:"#5fe4ef", perks:["Шанс выбить Аристократа","Гарантированная привилегия не ниже Войда","Выдаётся в <code>/cases</code>"], tag:"Новинка" },
+      { id:"case-keys",   name:"5 ключей",        price:199, icon:"key",    tier:"#ffd23f", perks:["5 ключей от обычного кейса","Выгоднее, чем по одному"] },
+    ],
+    other: [
+      { id:"unban",  name:"Разбан",            price:149, icon:"unban", tier:"#3dd16b", perks:["Снятие блокировки аккаунта","Не действует на баны за читы и мошенничество"] },
+      { id:"unmute", name:"Размут",            price:49,  icon:"mute",  tier:"#3f7ae0", perks:["Снятие ограничения чата"] },
+      { id:"coins",  name:"1 000 монет",       price:99,  icon:"coin",  tier:"#ffd23f", perks:["Игровая валюта на баланс","Тратится в <code>/shop</code> и на аукционе"] },
+      { id:"region", name:"Большой приват",    price:79,  icon:"grass", tier:"#3dd16b", perks:["Увеличение лимита региона до 100×100"] },
+    ],
+  };
+  const findItem = (id) => Object.values(SHOP).flat().find(i => i.id === id);
+
+  /* ============ helpers ============ */
+  const $ = (s, r = document) => r.querySelector(s);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+  const toastEl = $("#toast"); let toastT;
+  const toast = (msg) => { toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), 2200); };
+  const copy = async (text) => {
+    try { await navigator.clipboard.writeText(text); toast("Скопировано: " + text); }
+    catch { const r = document.createRange(); r.selectNodeContents($("#ipText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Выдели и скопируй адрес"); }
+  };
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ============ currency ============ */
+  let cur = store.get("wc-cur") || "RUB";
+  if (!CONFIG.currencies[cur]) cur = "RUB";
+  const fmt = (rub) => {
+    const c = CONFIG.currencies[cur];
+    const v = rub * c.rate;
+    const n = v.toLocaleString("ru-RU", { minimumFractionDigits: c.dec, maximumFractionDigits: c.dec });
+    return `${n} ${c.sign}`;
+  };
+  const sel = $("#currency"); sel.value = cur;
+  sel.addEventListener("change", () => { cur = sel.value; store.set("wc-cur", cur); renderShop(); });
+
+  /* ============ shop ============ */
+  let cat = "ranks";
+  const panel = $("#panel");
+  function renderShop() {
+    panel.innerHTML = SHOP[cat].map(it => `
+      <article class="item" style="--tier:${it.tier}">
+        ${it.tag ? `<span class="tag">${it.tag}</span>` : ""}
+        <div class="ico">${sprite(it.icon)}</div>
+        <h3>${it.name}</h3>
+        <div class="price">${fmt(it.price)}</div>
+        <div class="actions">
+          <button class="btn small" type="button" data-buy="${it.id}">Купить</button>
+          <button class="info-btn" type="button" data-info="${it.id}" aria-label="Что даёт: ${it.name}">i</button>
+        </div>
+      </article>`).join("");
+  }
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const selectTab = (t, focus) => {
+    tabs.forEach(b => { const on = b === t; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+    panel.setAttribute("aria-labelledby", t.id);
+    cat = t.dataset.cat; renderShop(); if (focus) t.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => selectTab(t));
+    t.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); selectTab(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length], true); }
+    });
+  });
+
+  /* ============ dialogs ============ */
+  const dlg = $("#dlg"), body = $("#dlgBody");
+  const head = (it) => `
+    <div class="dlg-head" style="--tier:${it.tier}">
+      <div class="ico">${sprite(it.icon)}</div>
+      <div><h3 id="dlgTitle">${it.name}</h3><div class="price">${fmt(it.price)}</div></div>
+      <button class="close" type="button" data-close aria-label="Закрыть">×</button>
+    </div>`;
+  const openInfo = (it) => {
+    body.innerHTML = `${head(it)}
+      <ul class="perks">${it.perks.map(p => `<li><span>${p}</span></li>`).join("")}</ul>
+      <button class="btn" type="button" data-buy="${it.id}">Купить за ${fmt(it.price)}</button>`;
+    if (!dlg.open) dlg.showModal();
+  };
+  const openBuy = (it) => {
+    const nick = store.get("wc-nick") || "";
+    body.innerHTML = `${head(it)}
+      <form id="buyForm" novalidate class="dlg" style="padding:0">
+        <div class="field">
+          <label for="nick">Ник в игре (Xbox / Microsoft)</label>
+          <input id="nick" name="nick" autocomplete="nickname" maxlength="16" placeholder="Например, Steve2010" value="${nick.replace(/"/g, "&quot;")}">
+          <div class="err" id="nickErr"></div>
+        </div>
+        <div class="field">
+          <label for="promo">Промокод, если есть</label>
+          <input id="promo" name="promo" maxlength="32" placeholder="WINTER25">
+        </div>
+        <div class="field">
+          <label>Способ оплаты</label>
+          <div class="methods">
+            <input type="radio" name="pm" id="pm-card" value="card" checked><label for="pm-card">Карта</label>
+            <input type="radio" name="pm" id="pm-sbp" value="sbp"><label for="pm-sbp">СБП</label>
+            <input type="radio" name="pm" id="pm-other" value="other"><label for="pm-other">Другое</label>
+          </div>
+        </div>
+        <div class="total"><span>К оплате</span><strong>${fmt(it.price)}</strong></div>
+        <button class="btn" type="submit">Перейти к оплате</button>
+        <p class="note">Нажимая кнопку, ты соглашаешься с правилами сервера. Проверь ник: привилегия выдаётся именно на него.</p>
+      </form>`;
+    if (!dlg.open) dlg.showModal();
+    const f = $("#buyForm");
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const n = $("#nick").value.trim();
+      const err = $("#nickErr");
+      if (n.length < 3) { err.textContent = "Ник — минимум 3 символа."; $("#nick").focus(); return; }
+      if (!/^[A-Za-z0-9_ ]+$/.test(n)) { err.textContent = "Только латиница, цифры, пробел и _"; $("#nick").focus(); return; }
+      store.set("wc-nick", n);
+      // TODO: здесь редирект на платёжку (EasyDonate / FreeKassa / ЮKassa и т.п.)
+      f.outerHTML = `<div class="ok">Заказ «${it.name}» для <b>${n.replace(/</g,"&lt;")}</b> готов. Оплата подключится, когда выберем платёжную систему — это демо-версия.</div>`;
+    });
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-buy],[data-info],[data-close]");
+    if (!b) return;
+    if (b.dataset.close !== undefined) return dlg.close();
+    const it = findItem(b.dataset.buy || b.dataset.info);
+    if (!it) return;
+    b.dataset.buy ? openBuy(it) : openInfo(it);
+  });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+  /* ============ contacts ============ */
+  const SICONS = {
+    vk:  '<path fill="currentColor" d="M2 6h3c.3 3 1.6 4.6 2.6 4.9V6h2.8v2.6c1-.1 2-1.3 2.4-2.6H15c-.4 1.8-1.6 3.1-2.5 3.6.9.4 2.3 1.6 2.8 3.4h-3c-.4-1.2-1.4-2.1-2.6-2.2V13h-.4C4.6 13 2.2 10.4 2 6z"/>',
+    tg:  '<path fill="currentColor" d="M14.5 2.5 1.6 7.4c-.8.3-.8.8-.1 1l3.3 1 1.2 3.9c.2.5.4.6.8.6.3 0 .5-.1.7-.3l1.7-1.6 3.4 2.5c.6.3 1.1.2 1.2-.6l2.2-10.4c.3-1-.3-1.4-1.5-1zM5.9 9.9l6.5-4.1c.3-.2.6 0 .4.2l-5.4 4.9-.2 2.3z"/>',
+    ds:  '<path fill="currentColor" d="M13 3.3A12 12 0 0 0 10.1 2.4l-.4.8a11 11 0 0 0-3.4 0l-.4-.8A12 12 0 0 0 3 3.3C1.2 6 .7 8.6 1 11.2a12 12 0 0 0 3.6 1.8l.8-1.2a8 8 0 0 1-1.2-.6l.3-.2a8.6 8.6 0 0 0 7.4 0l.3.2-1.2.6.8 1.2a12 12 0 0 0 3.6-1.8c.4-3-.5-5.6-1.4-7.9zM5.8 9.7c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5zm4.4 0c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5z"/>',
+    yt:  '<path fill="currentColor" d="M15.3 4.6c-.2-.7-.7-1.2-1.4-1.4C12.7 3 8 3 8 3s-4.7 0-5.9.3c-.7.2-1.2.7-1.4 1.4C.4 5.8.4 8 .4 8s0 2.2.3 3.4c.2.7.7 1.2 1.4 1.4C3.3 13 8 13 8 13s4.7 0 5.9-.3c.7-.2 1.2-.7 1.4-1.4.3-1.2.3-3.4.3-3.4s0-2.2-.3-3.3zM6.5 10.2V5.8L10.4 8z"/>',
+    tt:  '<path fill="currentColor" d="M11.2 1h-2.4v9.4a2 2 0 1 1-1.5-2V6a4.4 4.4 0 1 0 3.9 4.4V5.6a5.6 5.6 0 0 0 3.3 1V4.2c-1.8 0-3.3-1.5-3.3-3.2z"/>',
+    help:'<path fill="currentColor" d="M6 2h4v1h2v2h1v4h-1v2h-2v1H9v2H7v-3h2v-1h1V9h1V5h-1V4H6v1H5v2H3V5h1V3h2zM7 14h2v1H7z"/>',
+  };
+  $("#socials").innerHTML = CONFIG.socials.map(s => `
+    <a class="social" href="${s.url}" target="_blank" rel="noopener" style="--brand:${s.brand}">
+      <span class="s-ico"><svg viewBox="0 0 16 16" aria-hidden="true">${SICONS[s.icon]}</svg></span>
+      <span><b>${s.name}</b><span>${s.handle}</span></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>`).join("");
+
+  /* ============ server info / status ============ */
+  const addr = `${CONFIG.host}:${CONFIG.port}`;
+  $("#ipText").textContent = addr;
+  document.querySelectorAll(".js-host").forEach(e => e.textContent = CONFIG.host);
+  document.querySelectorAll(".js-port").forEach(e => e.textContent = CONFIG.port);
+  $("#copyIp").addEventListener("click", () => copy(addr));
+  $("#year").textContent = new Date().getFullYear();
+
+  const meter = $("#stMeter");
+  meter.innerHTML = "<i></i>".repeat(20);
+  const setStatus = (online, max, ver, up) => {
+    $("#stState").textContent = up ? "сервер онлайн" : "нет данных";
+    $("#stOnline").textContent = up ? online : "—";
+    $("#stMax").textContent = up ? max : "—";
+    $("#stVer").textContent = ver || "—";
+    const on = up ? Math.round(Math.min(1, online / Math.max(1, max)) * 20) : 0;
+    [...meter.children].forEach((c, i) => c.classList.toggle("on", i < on));
+  };
+  // Публичный API статуса Bedrock-серверов; если недоступен — показываем прочерки
+  fetch(`https://api.mcsrvstat.us/bedrock/3/${encodeURIComponent(addr)}`)
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => setStatus(d.players?.online ?? 0, d.players?.max ?? CONFIG.maxSlots, d.version, !!d.online))
+    .catch(() => setStatus(0, CONFIG.maxSlots, "", false));
+
+  /* ============ seasons ============ */
+  const root = document.documentElement;
+  const month = new Date().getMonth(); // 0 = январь
+  const autoSeason = (month === 11 || month <= 1) ? "winter" : "summer";
+  let season = store.get("wc-season") || autoSeason;
+  const seasonBtns = [...document.querySelectorAll(".season button")];
+  const LEADS = {
+    summer: "Сервер для телефона, планшета, Windows и консолей. Заходи с любого устройства, где есть Minecraft Bedrock.",
+    winter: "Зимний сезон на WenCube: заходи с телефона, планшета, Windows или консоли — везде, где есть Minecraft Bedrock.",
+  };
+  const applySeason = (s) => {
+    season = s; root.dataset.season = s;
+    seasonBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.season === s));
+    $("#heroLead").textContent = LEADS[s];
+    drawGround(); drawLogo(); resetParticles();
+  };
+  seasonBtns.forEach(b => b.addEventListener("click", () => { store.set("wc-season", b.dataset.season); applySeason(b.dataset.season); }));
+
+  /* logo cube: grass block in summer, snowy block in winter */
+  function drawLogo() {
+    const rows = season === "winter"
+      ? ["WWWWWWWW","WcWWWcWW","LWLLWLWL","BBDBBBDB","BDBBBDBB","BBBDBBBB","DBBBBDBB","BBBBBBBB"]
+      : SPRITES.grass;
+    const pal = { ...PAL, c:"#dbe9f7" };
+    let r = ""; rows.forEach((row, y) => { for (let x = 0; x < 8; x++) { const ch = row[x]; if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`; } });
+    $("#logoCube").innerHTML = r;
+  }
+
+  /* pixel ground strip under the hero */
+  const ground = $("#ground");
+  function drawGround() {
+    const css = getComputedStyle(root);
+    const top = css.getPropertyValue("--ground-top").trim(), top2 = css.getPropertyValue("--ground-top-2").trim();
+    const dirt = css.getPropertyValue("--ground").trim(), dirt2 = css.getPropertyValue("--ground-2").trim();
+    const px = 8, h = 6; // 8 «пикселей» в высоту
+    const w = Math.ceil(ground.clientWidth / px) || 160;
+    ground.width = w; ground.height = h;
+    const g = ground.getContext("2d");
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let x = 0; x < w; x++) {
+      const grassDepth = 2 + (rnd() < .35 ? 1 : 0);
+      for (let y = 0; y < h; y++) {
+        let c;
+        if (y < grassDepth) c = rnd() < .3 ? top2 : top;
+        else c = rnd() < .28 ? dirt2 : dirt;
+        g.fillStyle = c; g.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+  let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { drawGround(); sizeParticles(); }, 120); });
+
+  /* particles: square snowflakes in winter, rising embers in summer */
+  const pc = $("#particles"), ctx = pc.getContext("2d");
+  let parts = [], W = 0, H = 0;
+  function sizeParticles() { W = pc.width = innerWidth; H = pc.height = innerHeight; }
+  function resetParticles() {
+    const count = Math.round(Math.min(110, (innerWidth * innerHeight) / 14000));
+    parts = Array.from({ length: count }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      s: (Math.random() * 3 + 2) | 0, v: Math.random() * .6 + .25, d: Math.random() * Math.PI * 2, a: Math.random() * .6 + .25,
+    }));
+    if (reduceMotion) drawParticles();
+  }
+  function drawParticles() {
+    const rgb = getComputedStyle(root).getPropertyValue("--particle").trim();
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) { ctx.fillStyle = `rgba(${rgb},${p.a})`; ctx.fillRect(p.x | 0, p.y | 0, p.s, p.s); }
+  }
+  function tick() {
+    const winter = season === "winter";
+    for (const p of parts) {
+      p.d += .01;
+      if (winter) { p.y += p.v; p.x += Math.sin(p.d) * .35; if (p.y > H) { p.y = -5; p.x = Math.random() * W; } }
+      else { p.y -= p.v * .5; p.x += Math.sin(p.d) * .25; p.a = .25 + Math.abs(Math.sin(p.d * 1.5)) * .5; if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; } }
+    }
+    drawParticles();
+    requestAnimationFrame(tick);
+  }
+
+  sizeParticles();
+  applySeason(season);
+  renderShop();
+  if (!reduceMotion) requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
