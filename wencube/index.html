@@ -177,26 +177,22 @@ button { font: inherit; color: inherit; }
 .btn.small { padding: 9px 14px; font-size: 13px; border-radius: 10px; }
 .btn svg { width: 18px; height: 18px; }
 
-.status {
-  display: grid; gap: 12px; padding: 22px;
-  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
-}
-.status-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.status-row span { color: var(--muted); font-size: 14px; }
-.status-row strong { font: 700 15px var(--font-display); font-variant-numeric: tabular-nums; }
-.status .big { font: 900 48px/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--price); }
-.status .bar-meter { height: 10px; background: color-mix(in srgb, var(--ink) 10%, transparent); display: flex; gap: 2px; padding: 2px; }
-.status .bar-meter i { flex: 1; background: color-mix(in srgb, var(--ink) 12%, transparent); }
-.status .bar-meter i.on { background: var(--price); }
-.status hr { border: 0; border-top: 1px dashed var(--line); margin: 4px 0; width: 100%; }
-.badges { display: flex; flex-wrap: wrap; gap: 6px; }
-.badge { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-2); }
+.hero-art { display: grid; place-items: center; }
+.hero-art svg { width: min(320px, 100%); height: auto; filter: drop-shadow(0 30px 50px color-mix(in srgb, var(--accent) 35%, transparent)); animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .hero-art svg { animation: none; } }
+.live { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+.live[hidden] { display: none; }
+.live b { color: var(--price); font-variant-numeric: tabular-nums; }
+.live .pulse { width: 10px; height: 10px; background: var(--price); box-shadow: 0 0 0 0 var(--price); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px transparent; } }
 
 #ground { display: block; width: 100%; height: 48px; margin-top: 64px; image-rendering: pixelated; }
 
 @media (max-width: 860px) {
   .hero { padding-top: 40px; }
   .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .hero-art { display: none; }
 }
 
 /* ---------- sections ---------- */
@@ -259,6 +255,8 @@ footer { background: var(--bg-deep); }
   position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
   padding: 4px 8px; border-radius: 6px; background: var(--accent); color: var(--on-accent);
 }
+.item.wide { grid-column: 1 / -1; }
+@media (min-width: 561px) { .item.wide { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 420px); } .item.wide .actions { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; align-self: end; } }
 .item .actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
 .item .info-btn {
   width: 42px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer;
@@ -266,7 +264,6 @@ footer { background: var(--bg-deep); }
   font: 400 12px var(--font-pixel);
 }
 .item .info-btn:hover { background: var(--card-hover); }
-.shop-note { margin-top: 18px; color: var(--muted); font-size: 13px; }
 
 /* how to play */
 .platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -296,7 +293,7 @@ footer { background: var(--bg-deep); }
 }
 .steps li b { display: block; }
 .steps li span { color: var(--muted); font-size: 14px; }
-.steps li code { font: 400 12px var(--font-pixel); color: var(--accent-2); word-break: break-all; }
+.steps li code { font: 800 15px var(--font-body); color: var(--accent-2); white-space: nowrap; }
 
 /* contacts */
 .socials { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
@@ -416,18 +413,9 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
           </button>
           <a class="btn ghost" href="#play">Как зайти</a>
         </div>
+        <p class="live" id="live" hidden><span class="pulse"></span>Сейчас играют <b id="liveOnline">0</b> из <span id="liveMax">0</span><span id="liveVer"></span></p>
       </div>
-      <aside class="status" aria-label="Статус сервера">
-        <div class="status-row"><span>Сейчас играют</span><strong id="stState">проверяем…</strong></div>
-        <div class="big" id="stOnline">—</div>
-        <div class="bar-meter" id="stMeter" aria-hidden="true"></div>
-        <div class="status-row"><span>Слотов</span><strong id="stMax">—</strong></div>
-        <div class="status-row"><span>Версия</span><strong id="stVer">—</strong></div>
-        <hr>
-        <div class="badges">
-          <span class="badge">Android</span><span class="badge">iOS</span><span class="badge">Windows</span><span class="badge">Xbox · PS · Switch</span>
-        </div>
-      </aside>
+      <div class="hero-art" aria-hidden="true"><svg id="heroCube" viewBox="0 0 256 260"></svg></div>
     </div>
     <canvas id="ground" aria-hidden="true"></canvas>
   </section>
@@ -460,7 +448,6 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
         <button role="tab" id="tab-other" aria-controls="panel" aria-selected="false" data-cat="other" tabindex="-1">Другое</button>
       </div>
       <div class="grid" id="panel" role="tabpanel" aria-labelledby="tab-ranks"></div>
-      <p class="shop-note">Цены в других валютах — по примерному курсу, точная сумма будет на странице оплаты. Привилегии выдаются навсегда.</p>
     </div>
   </section>
 
@@ -584,6 +571,8 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
     coin:   ["..YYYY..",".YOOOOY.","YOYYYYOY","YOYOOYOY","YOYOOYOY","YOYYYYOY",".YOOOOY.","..YYYY.."],
     unban:  ["..EEEE..",".E....E.","E......E","E.e..e.E","E..ee..E","E......E",".E....E.","..EEEE.."],
     mute:   ["...A....","..AA..R.",".aAA.R.R","aaAA..R.","aaAA.R.R",".aAA....","..AA....","...A...."],
+    staff:  [".....VV.","....VvvV","....VvvV",".....VV.","....B...","...B....","..B.....",".B......"],
+    laurel: [".Y....Y.","YE....EY","Y......Y","YE....EY",".Y....Y.","..YEEY..","...RR...","..R..R.."],
     grass:  ["EEEEEEEE","EeEEeEEe","BEBBEBEB","BBDBBBDB","BDBBBDBB","BBBDBBBB","DBBBBDBB","BBBBBBBB"],
   };
   const sprite = (name) => {
@@ -596,21 +585,19 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
   /* ============ ТОВАРЫ ============ */
   // perks — пример, TODO: заказчик присылает реальный список команд/возможностей
   const SHOP = {
-    ranks: [
-      { id:"gladiator", name:"Гладиатор",  price:30,   icon:"sword",  tier:"#c7d3da", perks:["Префикс [Гладиатор] в чате","Набор <code>/kit gladiator</code> раз в сутки","2 точки дома <code>/sethome</code>","Цветной ник в чате"] },
-      { id:"berserk",   name:"Берсерк",    price:80,   icon:"axe",    tier:"#a7b7c2", perks:["Всё от Гладиатора","Верстак в кармане <code>/craft</code>","3 точки дома","Набор <code>/kit berserk</code>"] },
-      { id:"avenger",   name:"Авенджер",   price:190,  icon:"shield", tier:"#3f7ae0", perks:["Всё от Берсерка","Эндер-сундук <code>/ec</code>","Починка предмета в руке <code>/repair</code>","5 точек дома"] },
-      { id:"destroyer", name:"Деструер",   price:300,  icon:"tnt",    tier:"#e0412f", perks:["Всё от Авенджера","Полёт в лобби <code>/fly</code>","Отключение голода <code>/feed</code>","Набор <code>/kit destroyer</code>"] },
-      { id:"void",      name:"Войд",       price:500,  icon:"eye",    tier:"#2b9a86", perks:["Всё от Деструера","Лечение <code>/heal</code>","Ночное зрение <code>/nv</code>","8 точек дома"] },
-      { id:"emperor",   name:"Император",  price:700,  icon:"crown",  tier:"#ffd23f", perks:["Всё от Войда","Телепорт к игроку без запроса","Смена времени у себя <code>/ptime</code>","Набор <code>/kit emperor</code>"], tag:"Хит" },
-      { id:"rage",      name:"Рейдж",      price:1000, icon:"skull",  tier:"#eef4f7", perks:["Всё от Императора","Невидимость в лобби <code>/vanish</code>","12 точек дома","Уникальный цвет префикса"] },
-      { id:"phoenix",   name:"Феникс",     price:1200, icon:"flame",  tier:"#f08a1c", perks:["Всё от Рейджа","Сохранение вещей после смерти","Возврат на место смерти <code>/back</code>","Набор <code>/kit phoenix</code>"] },
-      { id:"aristocrat",name:"Аристократ", price:1500, icon:"gem",    tier:"#5fe4ef", perks:["Все возможности сервера","Безлимит точек дома","Приоритетный вход при полном онлайне","Набор <code>/kit aristocrat</code>"], tag:"Максимум" },
+    ranks: [ // TODO: цены и возможности уточнить у заказчика
+      { id:"warrior",  name:"Воин",      price:30,   icon:"sword",  tier:"#c7d3da", perks:["Префикс [Воин] в чате","Набор <code>/kit warrior</code> раз в сутки","2 точки дома <code>/sethome</code>","Цветной ник в чате"] },
+      { id:"magister", name:"Магистр",   price:80,   icon:"staff",  tier:"#9b59e8", perks:["Всё от Воина","Верстак в кармане <code>/craft</code>","3 точки дома","Набор <code>/kit magister</code>"] },
+      { id:"avenger",  name:"Авенджер",  price:190,  icon:"shield", tier:"#3f7ae0", perks:["Всё от Магистра","Эндер-сундук <code>/ec</code>","Починка предмета в руке <code>/repair</code>","5 точек дома"] },
+      { id:"king",     name:"Кинг",      price:300,  icon:"crown",  tier:"#ffd23f", perks:["Всё от Авенджера","Полёт в лобби <code>/fly</code>","Отключение голода <code>/feed</code>","Набор <code>/kit king</code>"] },
+      { id:"void",     name:"Войд",      price:500,  icon:"eye",    tier:"#2b9a86", perks:["Всё от Кинга","Лечение <code>/heal</code>","Ночное зрение <code>/nv</code>","8 точек дома"] },
+      { id:"emperor",  name:"Император", price:700,  icon:"gem",    tier:"#5fe4ef", perks:["Всё от Войда","Телепорт к игроку без запроса","Смена времени у себя <code>/ptime</code>","Набор <code>/kit emperor</code>"], tag:"Хит" },
+      { id:"caesar",   name:"Цезарь",    price:1000, icon:"laurel", tier:"#ffd23f", perks:["Все возможности сервера","Безлимит точек дома","Приоритетный вход при полном онлайне","Набор <code>/kit caesar</code>"], tag:"Максимум", wide:true },
     ],
     cases: [
       { id:"case-common", name:"Обычный кейс",    price:49,  icon:"chest",  tier:"#f08a1c", perks:["Шанс выбить привилегию до Авенджера","Ресурсы и игровая валюта","Выдаётся в <code>/cases</code>"] },
-      { id:"case-rare",   name:"Редкий кейс",     price:149, icon:"chestV", tier:"#9b59e8", perks:["Шанс выбить привилегию до Императора","Редкие наборы","Выдаётся в <code>/cases</code>"] },
-      { id:"case-legend", name:"Легендарный кейс",price:349, icon:"chestC", tier:"#5fe4ef", perks:["Шанс выбить Аристократа","Гарантированная привилегия не ниже Войда","Выдаётся в <code>/cases</code>"], tag:"Новинка" },
+      { id:"case-rare",   name:"Редкий кейс",     price:149, icon:"chestV", tier:"#9b59e8", perks:["Шанс выбить привилегию до Войда","Редкие наборы","Выдаётся в <code>/cases</code>"] },
+      { id:"case-legend", name:"Легендарный кейс",price:349, icon:"chestC", tier:"#5fe4ef", perks:["Шанс выбить Цезаря","Гарантированная привилегия не ниже Кинга","Выдаётся в <code>/cases</code>"], tag:"Новинка" },
       { id:"case-keys",   name:"5 ключей",        price:199, icon:"key",    tier:"#ffd23f", perks:["5 ключей от обычного кейса","Выгоднее, чем по одному"] },
     ],
     other: [
@@ -653,7 +640,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
   const panel = $("#panel");
   function renderShop() {
     panel.innerHTML = SHOP[cat].map(it => `
-      <article class="item" style="--tier:${it.tier}">
+      <article class="item${it.wide ? " wide" : ""}" style="--tier:${it.tier}">
         ${it.tag ? `<span class="tag">${it.tag}</span>` : ""}
         <div class="ico">${sprite(it.icon)}</div>
         <h3>${it.name}</h3>
@@ -763,21 +750,17 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
   $("#copyIp").addEventListener("click", () => copy(addr));
   $("#year").textContent = new Date().getFullYear();
 
-  const meter = $("#stMeter");
-  meter.innerHTML = "<i></i>".repeat(20);
-  const setStatus = (online, max, ver, up) => {
-    $("#stState").textContent = up ? "сервер онлайн" : "нет данных";
-    $("#stOnline").textContent = up ? online : "—";
-    $("#stMax").textContent = up ? max : "—";
-    $("#stVer").textContent = ver || "—";
-    const on = up ? Math.round(Math.min(1, online / Math.max(1, max)) * 20) : 0;
-    [...meter.children].forEach((c, i) => c.classList.toggle("on", i < on));
-  };
-  // Публичный API статуса Bedrock-серверов; если недоступен — показываем прочерки
+  // Онлайн показываем только когда сервер ответил; иначе строка скрыта
   fetch(`https://api.mcsrvstat.us/bedrock/3/${encodeURIComponent(addr)}`)
     .then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => setStatus(d.players?.online ?? 0, d.players?.max ?? CONFIG.maxSlots, d.version, !!d.online))
-    .catch(() => setStatus(0, CONFIG.maxSlots, "", false));
+    .then(d => {
+      if (!d.online) return;
+      $("#liveOnline").textContent = d.players?.online ?? 0;
+      $("#liveMax").textContent = d.players?.max ?? CONFIG.maxSlots;
+      $("#liveVer").textContent = d.version ? ` · версия ${d.version}` : "";
+      $("#live").hidden = false;
+    })
+    .catch(() => {});
 
   /* ============ seasons ============ */
   const root = document.documentElement;
@@ -793,7 +776,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
     season = s; root.dataset.season = s;
     seasonBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.season === s));
     $("#heroLead").textContent = LEADS[s];
-    drawGround(); drawLogo(); resetParticles();
+    drawGround(); drawLogo(); drawHeroCube(); resetParticles();
   };
   seasonBtns.forEach(b => b.addEventListener("click", () => { store.set("wc-season", b.dataset.season); applySeason(b.dataset.season); }));
 
@@ -805,6 +788,21 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
     const pal = { ...PAL, c:"#dbe9f7" };
     let r = ""; rows.forEach((row, y) => { for (let x = 0; x < 8; x++) { const ch = row[x]; if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`; } });
     $("#logoCube").innerHTML = r;
+  }
+
+  /* big isometric block on the right of the hero (desktop) */
+  function drawHeroCube() {
+    const css = getComputedStyle(root), v = n => css.getPropertyValue(n).trim();
+    const top = v("--ground-top"), top2 = v("--ground-top-2"), dirt = v("--ground"), dirt2 = v("--ground-2");
+    let seed = 3; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const face = (side) => { let o = ""; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+      const edge = side ? (y < 2 || (y === 2 && rnd() < .4)) : true;
+      const c = edge ? (rnd() < .3 ? top2 : top) : (rnd() < .3 ? dirt2 : dirt);
+      o += `<rect x="${x*16}" y="${y*16}" width="16.6" height="16.6" fill="${c}"/>`; } return o; };
+    $("#heroCube").innerHTML =
+      `<g transform="translate(128,0) matrix(1,.5,-1,.5,0,0)">${face(false)}</g>` +
+      `<g transform="translate(0,64) matrix(1,.5,0,1,0,0)">${face(true)}<rect width="128" height="128" fill="#000" opacity=".18"/></g>` +
+      `<g transform="translate(128,128) matrix(1,-.5,0,1,0,0)">${face(true)}<rect width="128" height="128" fill="#000" opacity=".36"/></g>`;
   }
 
   /* pixel ground strip under the hero */
