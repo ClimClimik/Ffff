@@ -400,7 +400,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
       <div>
         <span class="eyebrow"><span class="dot"></span>Minecraft Bedrock · Pocket Edition</span>
         <h1>Играй на <span>WenCube</span></h1>
-        <p class="lead" id="heroLead">Сервер для телефона, планшета, Windows и консолей. Заходи с любого устройства, где есть Minecraft Bedrock.</p>
+        <p class="lead" id="heroLead">Сервер для телефона, Windows и консолей. Заходи с любого устройства, где есть Minecraft Bedrock.</p>
         <div class="ip-card">
           <div class="ip">
             <div>
@@ -476,8 +476,8 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
         <article class="platform">
           <div class="p-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 4h8v1h1v8h-1v1H4v-1H3V5h1zm1 3v1h2V7zm4 0v1h2V7zM3 1h1v1h1v1H3zm9 0h1v2h-2V2h1zM1 6h1v5H1zm13 0h1v5h-1z"/></svg></div>
           <h3>Android</h3>
-          <p>Скачай Minecraft в Google Play и войди в аккаунт Microsoft, чтобы играть с друзьями.</p>
-          <a class="btn small" id="dl-android" href="https://play.google.com/store/apps/details?id=com.mojang.minecraftpe" target="_blank" rel="noopener">Google Play</a>
+          <p>Скачай Minecraft Pocket Edition для Android и установи файл на телефон.</p>
+          <a class="btn small" id="dl-android" href="https://mcpehub.org/download-mcpe/10-minecraft-pocket-edition-115.html" target="_blank" rel="noopener">Скачать</a>
         </article>
         <article class="platform">
           <div class="p-ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9 0h2v1h-1v1H9v1H8V1h1zM4 4h3v1h2V4h3v1h1v2h-1v3h1v2h-1v2h-1v1H9v-1H7v1H5v-1H4v-2H3V5h1z"/></svg></div>
@@ -548,13 +548,11 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
       UAH: { rate: 0.44,  sign: "₴",  dec: 0 },
       USD: { rate: 0.011, sign: "$",  dec: 2 },
     },
-    socials: [ // TODO: реальные ссылки
-      { name: "ВКонтакте", handle: "vk.com/wencube",     url: "https://vk.com/wencube",     brand: "#0077ff", icon: "vk" },
-      { name: "Telegram",  handle: "@wencube",           url: "https://t.me/wencube",       brand: "#229ed9", icon: "tg" },
-      { name: "Discord",   handle: "Сервер сообщества",  url: "https://discord.gg/wencube", brand: "#5865f2", icon: "ds" },
-      { name: "YouTube",   handle: "@wencube",           url: "https://youtube.com/@wencube", brand: "#ff2d2d", icon: "yt" },
-      { name: "TikTok",    handle: "@wencube",           url: "https://tiktok.com/@wencube", brand: "#ee1d52", icon: "tt" },
-      { name: "Поддержка", handle: "Донат, жалобы, баги", url: "https://t.me/wencube_support", brand: "#2fb36b", icon: "help" },
+    socials: [
+      { name: "ВКонтакте", handle: "vk.com/wencube",  url: "https://vk.com/wencube",          brand: "#0077ff", icon: "vk" },
+      { name: "Telegram",  handle: "@wencubetg",      url: "https://t.me/wencubetg",          brand: "#229ed9", icon: "tg" },
+      { name: "Discord",   handle: "Сервер сообщества", url: "https://discord.gg/WXB4e7uxn",   brand: "#5865f2", icon: "ds" },
+      { name: "Поддержка", handle: "vk.me/wencube",   url: "https://vk.me/wencube",           brand: "#2fb36b", icon: "help" },
     ],
   };
 
@@ -723,7 +721,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
       if (!/^[A-Za-z0-9_ ]+$/.test(n)) { err.textContent = "Только латиница, цифры, пробел и _"; $("#nick").focus(); return; }
       store.set("wc-nick", n);
       // TODO: здесь редирект на платёжку (EasyDonate / FreeKassa / ЮKassa и т.п.)
-      f.outerHTML = `<div class="ok">Заказ «${it.name}» для <b>${n.replace(/</g,"&lt;")}</b> готов. Оплата подключится, когда выберем платёжную систему — это демо-версия.</div>`;
+      f.outerHTML = `<div class="ok">Пока не доступно, это тестовый сайт для проекта WenCube (clim vashenkow)</div>`;
     });
   };
   document.addEventListener("click", (e) => {
@@ -783,8 +781,8 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
   let season = store.get("wc-season") || autoSeason;
   const seasonBtns = [...document.querySelectorAll(".season button")];
   const LEADS = {
-    summer: "Сервер для телефона, планшета, Windows и консолей. Заходи с любого устройства, где есть Minecraft Bedrock.",
-    winter: "Зимний сезон на WenCube: заходи с телефона, планшета, Windows или консоли — везде, где есть Minecraft Bedrock.",
+    summer: "Сервер для телефона, Windows и консолей. Заходи с любого устройства, где есть Minecraft Bedrock.",
+    winter: "Зимний сезон на WenCube: заходи с телефона, Windows или консоли — везде, где есть Minecraft Bedrock.",
   };
   const applySeason = (s) => {
     season = s; root.dataset.season = s;
