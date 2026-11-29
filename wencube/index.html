@@ -207,20 +207,14 @@ footer { background: var(--bg-deep); }
 .section-head p { margin: 8px 0 0; color: var(--muted); max-width: 52ch; }
 
 /* shop */
-.shop-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.currency {
-  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px;
-  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-}
-.currency label { color: var(--muted); font-size: 13px; font-weight: 700; }
-.currency select {
-  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
-  background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink);
-  font: 700 14px var(--font-body); padding: 7px 30px 7px 10px; border-radius: 8px;
+.cur-select {
+  appearance: none; -webkit-appearance: none; width: 100%; cursor: pointer;
+  padding: 12px 40px 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+  background-color: var(--card); color: var(--ink); font: 600 16px var(--font-body);
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
 }
-.currency select option { background: var(--bg); color: var(--ink); }
+.cur-select option { background: var(--bg); color: var(--ink); }
 
 .tabs {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; margin-bottom: 22px;
@@ -233,38 +227,34 @@ footer { background: var(--bg-deep); }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
 
 .item {
-  position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 16px; align-items: center;
-  padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line);
-  transition: transform .2s ease, background .2s ease, border-color .2s;
+  position: relative; aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 16px 12px; border-radius: 20px; cursor: pointer; text-align: center; font: inherit; color: inherit; width: 100%;
+  background:
+    radial-gradient(70% 55% at 50% 38%, color-mix(in srgb, var(--tier, var(--accent)) 22%, transparent), transparent 75%),
+    var(--card);
+  border: 1px solid var(--line);
+  transition: transform .2s ease, background-color .2s ease, border-color .2s, box-shadow .2s;
 }
-.item:hover { transform: translateY(-3px); background: var(--card-hover); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
-.item .ico {
-  grid-row: span 2; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 14px;
-  background: color-mix(in srgb, var(--tier, var(--accent)) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier, var(--accent)) 30%, transparent);
-}
-.item .ico svg { width: 40px; height: 40px; shape-rendering: crispEdges; }
-.item h3 { margin: 0; font: 700 18px/1.2 var(--font-display); }
-.item .price { font: 800 17px var(--font-body); color: var(--price); font-variant-numeric: tabular-nums; }
-.item .price s { color: var(--muted); font-weight: 600; font-size: 14px; margin-left: 6px; }
+.item:hover, .item:focus-visible { transform: translateY(-4px); border-color: color-mix(in srgb, var(--tier, var(--accent)) 60%, var(--line)); box-shadow: 0 14px 34px color-mix(in srgb, var(--tier, var(--accent)) 22%, transparent); }
+.item .ico { width: 46%; aspect-ratio: 1; display: grid; place-items: center; }
+.item .ico svg { width: 100%; height: 100%; shape-rendering: crispEdges; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); transition: transform .25s ease; }
+.item:hover .ico svg { transform: scale(1.08) rotate(-4deg); }
+.item .nm { display: block; margin: 6px 0 0; font: 700 clamp(15px, 3.6vw, 19px)/1.15 var(--font-display); }
+.item .price { font: 800 clamp(15px, 3.4vw, 18px) var(--font-body); color: var(--price); font-variant-numeric: tabular-nums; }
+.item .more { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
 .item .tag {
-  position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-  padding: 4px 8px; border-radius: 6px; background: var(--accent); color: var(--on-accent);
+  position: absolute; top: 10px; right: 10px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: 4px 7px; border-radius: 6px; background: var(--accent); color: var(--on-accent);
 }
-.item.wide { grid-column: 1 / -1; }
-@media (min-width: 561px) { .item.wide { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 420px); } .item.wide .actions { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; align-self: end; } }
-.item .actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
-.item .info-btn {
-  width: 42px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer;
-  background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink);
-  font: 400 12px var(--font-pixel);
-}
-.item .info-btn:hover { background: var(--card-hover); }
+.item.wide { grid-column: span 2; aspect-ratio: 2 / 1; flex-direction: row; gap: 18px; justify-content: center; text-align: left; }
+.item.wide .ico { width: 34%; max-width: 160px; }
+.item.wide .txt { display: grid; gap: 4px; }
+.item .txt { display: grid; justify-items: inherit; gap: 4px; }
+.item.wide .nm { margin: 0; font-size: clamp(18px, 4.4vw, 26px); }
 
 /* how to play */
 .platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -317,7 +307,7 @@ footer .credits b { color: var(--accent-2); font-weight: 700; }
 
 /* dialog */
 dialog {
-  width: min(480px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 22px;
+  width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 0; border: 1px solid var(--line); border-radius: 22px;
   background: var(--bg); color: var(--ink);
   box-shadow: 0 30px 80px rgba(0,0,0,.6);
 }
@@ -399,7 +389,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
     <div class="wrap">
       <div class="hero-art" aria-hidden="true"><svg id="heroCube" viewBox="0 0 256 260"></svg></div>
       <div class="hero-text">
-        <span class="eyebrow"><span class="dot"></span>Minecraft Bedrock · Pocket Edition</span>
+        <span class="eyebrow"><span class="dot"></span>Minecraft Bedrock Edition<span class="dot"></span></span>
         <h1>Играй на <span>WenCube</span></h1>
         <p class="lead" id="heroLead"></p>
         <div class="ip-card">
@@ -428,18 +418,6 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
           <span class="eyebrow">Магазин сервера</span>
           <h2>Донат</h2>
           <p>Привилегия выдаётся сразу после оплаты, если ты в этот момент на сервере. Иначе — при следующем входе.</p>
-        </div>
-        <div class="shop-tools">
-          <div class="currency">
-            <label for="currency">Валюта</label>
-            <select id="currency">
-              <option value="RUB">₽ Рубль</option>
-              <option value="BYN">Br Бел. рубль</option>
-              <option value="KZT">₸ Тенге</option>
-              <option value="UAH">₴ Гривна</option>
-              <option value="USD">$ Доллар</option>
-            </select>
-          </div>
         </div>
       </div>
 
@@ -530,7 +508,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
 (() => {
   /* ============ НАСТРОЙКИ — правь здесь ============ */
   const CONFIG = {
-    host: "play.wencube.ru",          // TODO: точный IP от заказчика
+    host: "WenCube.Ru",
     port: 19132,
     maxSlots: 200,
     // примерные курсы к рублю, TODO: уточнить или брать с платёжки
@@ -627,30 +605,23 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
   /* ============ currency ============ */
   let cur = store.get("wc-cur") || "RUB";
   if (!CONFIG.currencies[cur]) cur = "RUB";
-  const fmt = (rub) => {
-    const c = CONFIG.currencies[cur];
-    const v = rub * c.rate;
-    const n = v.toLocaleString("ru-RU", { minimumFractionDigits: c.dec, maximumFractionDigits: c.dec });
+  const fmt = (rub, code = "RUB") => {
+    const c = CONFIG.currencies[code];
+    const n = (rub * c.rate).toLocaleString("ru-RU", { minimumFractionDigits: c.dec, maximumFractionDigits: c.dec });
     return `${n} ${c.sign}`;
   };
-  const sel = $("#currency"); sel.value = cur;
-  sel.addEventListener("change", () => { cur = sel.value; store.set("wc-cur", cur); renderShop(); });
+  const CUR_NAMES = { RUB: "₽ Российский рубль", BYN: "Br Белорусский рубль", KZT: "₸ Казахстанский тенге", UAH: "₴ Украинская гривна", USD: "$ Доллар США" };
 
   /* ============ shop ============ */
   let cat = "ranks";
   const panel = $("#panel");
   function renderShop() {
     panel.innerHTML = SHOP[cat].map(it => `
-      <article class="item${it.wide ? " wide" : ""}" style="--tier:${it.tier}">
+      <button type="button" class="item${it.wide ? " wide" : ""}" style="--tier:${it.tier}" data-item="${it.id}" aria-label="${it.name}, ${fmt(it.price)}. Подробнее">
         ${it.tag ? `<span class="tag">${it.tag}</span>` : ""}
-        <div class="ico">${sprite(it.icon)}</div>
-        <h3>${it.name}</h3>
-        <div class="price">${fmt(it.price)}</div>
-        <div class="actions">
-          <button class="btn small" type="button" data-buy="${it.id}">Купить</button>
-          <button class="info-btn" type="button" data-info="${it.id}" aria-label="Что даёт: ${it.name}">i</button>
-        </div>
-      </article>`).join("");
+        <span class="ico">${sprite(it.icon)}</span>
+        <span class="txt"><span class="nm">${it.name}</span><span class="price">${fmt(it.price)}</span>${it.wide ? '<span class="more">Подробнее →</span>' : ""}</span>
+      </button>`).join("");
   }
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const selectTab = (t, focus) => {
@@ -665,28 +636,26 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
     });
   });
 
-  /* ============ dialogs ============ */
+  /* ============ item window: info + purchase ============ */
   const dlg = $("#dlg"), body = $("#dlgBody");
-  const head = (it) => `
-    <div class="dlg-head" style="--tier:${it.tier}">
-      <div class="ico">${sprite(it.icon)}</div>
-      <div><h3 id="dlgTitle">${it.name}</h3><div class="price">${fmt(it.price)}</div></div>
-      <button class="close" type="button" data-close aria-label="Закрыть">×</button>
-    </div>`;
-  const openInfo = (it) => {
-    body.innerHTML = `${head(it)}
-      <ul class="perks">${it.perks.map(p => `<li><span>${p}</span></li>`).join("")}</ul>
-      <button class="btn" type="button" data-buy="${it.id}">Купить за ${fmt(it.price)}</button>`;
-    if (!dlg.open) dlg.showModal();
-  };
-  const openBuy = (it) => {
+  const openItem = (it) => {
     const nick = store.get("wc-nick") || "";
-    body.innerHTML = `${head(it)}
+    body.innerHTML = `
+      <div class="dlg-head" style="--tier:${it.tier}">
+        <div class="ico">${sprite(it.icon)}</div>
+        <div><h3 id="dlgTitle">${it.name}</h3><div class="price" id="dlgPrice">${fmt(it.price, cur)}</div></div>
+        <button class="close" type="button" data-close aria-label="Закрыть">×</button>
+      </div>
+      <ul class="perks">${it.perks.map(p => `<li><span>${p}</span></li>`).join("")}</ul>
       <form id="buyForm" novalidate class="dlg" style="padding:0">
         <div class="field">
-          <label for="nick">Ник в игре (Xbox / Microsoft)</label>
+          <label for="nick">Ник в игре</label>
           <input id="nick" name="nick" autocomplete="nickname" maxlength="16" placeholder="Например, Steve2010" value="${nick.replace(/"/g, "&quot;")}">
           <div class="err" id="nickErr"></div>
+        </div>
+        <div class="field">
+          <label for="curSel">Валюта</label>
+          <select id="curSel" class="cur-select">${Object.keys(CONFIG.currencies).map(k => `<option value="${k}"${k === cur ? " selected" : ""}>${CUR_NAMES[k] || k}</option>`).join("")}</select>
         </div>
         <div class="field">
           <label for="promo">Промокод, если есть</label>
@@ -700,11 +669,15 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
             <input type="radio" name="pm" id="pm-other" value="other"><label for="pm-other">Другое</label>
           </div>
         </div>
-        <div class="total"><span>К оплате</span><strong>${fmt(it.price)}</strong></div>
-        <button class="btn" type="submit">Перейти к оплате</button>
-        <p class="note">Нажимая кнопку, ты соглашаешься с правилами сервера. Проверь ник: привилегия выдаётся именно на него.</p>
+        <div class="total"><span>К оплате</span><strong id="dlgTotal">${fmt(it.price, cur)}</strong></div>
+        <button class="btn" type="submit">Купить</button>
+        <p class="note">Проверь ник: привилегия выдаётся именно на него.</p>
       </form>`;
     if (!dlg.open) dlg.showModal();
+    $("#curSel").addEventListener("change", (e) => {
+      cur = e.target.value; store.set("wc-cur", cur);
+      $("#dlgPrice").textContent = $("#dlgTotal").textContent = fmt(it.price, cur);
+    });
     const f = $("#buyForm");
     f.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -718,12 +691,11 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
     });
   };
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-buy],[data-info],[data-close]");
+    const b = e.target.closest("[data-item],[data-close]");
     if (!b) return;
     if (b.dataset.close !== undefined) return dlg.close();
-    const it = findItem(b.dataset.buy || b.dataset.info);
-    if (!it) return;
-    b.dataset.buy ? openBuy(it) : openInfo(it);
+    const it = findItem(b.dataset.item);
+    if (it) openItem(it);
   });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
