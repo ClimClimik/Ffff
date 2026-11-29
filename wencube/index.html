@@ -138,8 +138,9 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- hero ---------- */
-.hero { position: relative; padding-top: 72px; text-align: left; }
-.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; }
+.hero { position: relative; padding-top: 48px; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 8px; }
+.hero-text { display: grid; justify-items: center; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
   font: 700 12px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-2);
@@ -151,9 +152,10 @@ button { font: inherit; color: inherit; }
   text-shadow: 0 6px 40px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 .hero h1 span { color: var(--accent); }
-.hero p.lead { margin: 0 0 28px; color: var(--muted); font-size: 18px; max-width: 46ch; }
+.hero p.lead { margin: 0 auto 28px; color: var(--muted); font-size: 19px; max-width: 40ch; text-wrap: balance; }
+.hero p.lead b { color: var(--ink); font-weight: 700; }
 .ip-card {
-  display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px;
+  display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 10px;
 }
 .ip {
   display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 18px;
@@ -178,10 +180,10 @@ button { font: inherit; color: inherit; }
 .btn svg { width: 18px; height: 18px; }
 
 .hero-art { display: grid; place-items: center; }
-.hero-art svg { width: min(320px, 100%); height: auto; filter: drop-shadow(0 30px 50px color-mix(in srgb, var(--accent) 35%, transparent)); animation: float 6s ease-in-out infinite; }
+.hero-art svg { width: 150px; height: auto; filter: drop-shadow(0 30px 50px color-mix(in srgb, var(--accent) 35%, transparent)); animation: float 6s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .hero-art svg { animation: none; } }
-.live { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+.live { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 0; color: var(--muted); font-size: 15px; }
 .live[hidden] { display: none; }
 .live b { color: var(--price); font-variant-numeric: tabular-nums; }
 .live .pulse { width: 10px; height: 10px; background: var(--price); box-shadow: 0 0 0 0 var(--price); animation: pulse 2s infinite; }
@@ -191,8 +193,7 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 860px) {
   .hero { padding-top: 40px; }
-  .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
-  .hero-art { display: none; }
+  .hero-art svg { width: 96px; }
 }
 
 /* ---------- sections ---------- */
@@ -396,10 +397,11 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
 <main id="top">
   <section class="hero">
     <div class="wrap">
-      <div>
+      <div class="hero-art" aria-hidden="true"><svg id="heroCube" viewBox="0 0 256 260"></svg></div>
+      <div class="hero-text">
         <span class="eyebrow"><span class="dot"></span>Minecraft Bedrock · Pocket Edition</span>
         <h1>Играй на <span>WenCube</span></h1>
-        <p class="lead" id="heroLead">Сервер для телефона, Windows и консолей. Заходи с любого устройства, где есть Minecraft Bedrock.</p>
+        <p class="lead" id="heroLead"></p>
         <div class="ip-card">
           <div class="ip">
             <div>
@@ -415,7 +417,6 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
         </div>
         <p class="live" id="live" hidden><span class="pulse"></span>Сейчас играют <b id="liveOnline">0</b> из <span id="liveMax">0</span><span id="liveVer"></span></p>
       </div>
-      <div class="hero-art" aria-hidden="true"><svg id="heroCube" viewBox="0 0 256 260"></svg></div>
     </div>
     <canvas id="ground" aria-hidden="true"></canvas>
   </section>
@@ -769,13 +770,13 @@ dialog::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(4px); }
   let season = store.get("wc-season") || autoSeason;
   const seasonBtns = [...document.querySelectorAll(".season button")];
   const LEADS = {
-    summer: "Сервер для телефона, Windows и консолей. Заходи с любого устройства, где есть Minecraft Bedrock.",
-    winter: "Зимний сезон на WenCube: заходи с телефона, Windows или консоли — везде, где есть Minecraft Bedrock.",
+    summer: "Собирай друзей и заходи на сервер&nbsp;— <b>с телефона, ПК или консоли</b>. Нужен только Minecraft Bedrock.",
+    winter: "Зимний сезон уже на сервере. Заходи <b>с телефона, ПК или консоли</b>&nbsp;— нужен только Minecraft Bedrock.",
   };
   const applySeason = (s) => {
     season = s; root.dataset.season = s;
     seasonBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.season === s));
-    $("#heroLead").textContent = LEADS[s];
+    $("#heroLead").innerHTML = LEADS[s];
     drawGround(); drawLogo(); drawHeroCube(); resetParticles();
   };
   seasonBtns.forEach(b => b.addEventListener("click", () => { store.set("wc-season", b.dataset.season); applySeason(b.dataset.season); }));
