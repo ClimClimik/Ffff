@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HuntMC</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="HuntMC — охота, выживание, приключения и бедварс. Донат, как начать играть, контакты.">
+<meta name="description" content="HuntMC — сервер Minecraft. Донат, как начать играть, контакты.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap">
@@ -164,7 +164,6 @@ section.block { padding-block: 72px; }
 
 /* recent purchases */
 #recent { padding-top: 10px; }
-.demo-note { margin: -18px 0 18px; text-align: center; font-size: 13px; color: var(--muted); }
 .feed { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 720px) { .feed { grid-template-columns: 1fr; } }
 .feed li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px;
@@ -188,6 +187,8 @@ section.block { padding-block: 72px; }
 .trail code { font: 700 15px var(--mono); color: var(--amber-2); white-space: nowrap; }
 
 /* contacts */
+.soon[hidden] { display: none; }
+.feed:empty { display: none; }
 .soon { max-width: 560px; margin: 0 auto; padding: 26px 20px; text-align: center; display: grid; gap: 6px; }
 .soon b { font: 400 22px var(--display); color: var(--bone); }
 .soon span { color: var(--muted); }
@@ -259,8 +260,6 @@ details.desc p { margin: 0; padding: 0 12px 12px; color: #5a4329; font-size: 14p
       <div class="plate wood nails">
         <svg id="logo" aria-label="HuntMC" role="img"></svg>
       </div>
-      <div class="tags">Охота <i>•</i> Выживание <i>•</i> Приключения <i>•</i> <span class="red">Бедварс</span></div>
-      <p class="lead">Выследи добычу, построй лагерь и выживи в лесу, где охотятся не только на зверей.</p>
       <div class="join">
         <button class="ticket wood" type="button" id="copyIp" aria-label="Скопировать IP сервера">
           <span><small>IP сервера</small><code id="ipText">play.huntmc.ru</code></span>
@@ -288,9 +287,9 @@ details.desc p { margin: 0; padding: 0 12px 12px; color: #5a4329; font-size: 14p
 
   <section class="block" id="recent">
     <div class="wrap">
-      <div class="head"><span class="eyebrow">Журнал</span><h2>Недавние покупки</h2></div>
-      <p class="demo-note" id="recentNote" hidden>Пример — список заполнится сам, когда подключим оплату.</p>
+      <div class="head"><h2>Недавние покупки</h2></div>
       <ul class="feed" id="feed"></ul>
+      <div class="soon wood nails" id="feedEmpty"><b>Пока пусто</b><span>Здесь будут появляться последние покупки игроков.</span></div>
     </div>
   </section>
 
@@ -483,12 +482,7 @@ details.desc p { margin: 0; padding: 0 12px 12px; color: #5a4329; font-size: 14p
 
   /* ============ недавние покупки ============
      Источник: CONFIG.purchasesUrl — JSON-массив [{nick, item, time}] (time в секундах unix).
-     Пока оплата не подключена, показываются примерные записи с пометкой. */
-  const DEMO = [
-    { nick: "Hunter_01", item: "hunt", ago: 4 }, { nick: "Lesnik", item: "prime", ago: 19 },
-    { nick: "SnowFox", item: "vip", ago: 37 }, { nick: "Archer228", item: "island", ago: 62 },
-    { nick: "Bear_King", item: "ultra", ago: 95 }, { nick: "Mira", item: "prefix", ago: 140 },
-  ];
+     Пока адрес не указан или покупок нет, показывается заглушка «Пока пусто». */
   const headSprite = (nick) => {
     let h = 0; for (const c of nick) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const skin = ["#c99a6e", "#b07850", "#e0b48a", "#8a5a3a"][h % 4], hair = ["#3a2413", "#6e4728", "#1a120c", "#c9a24a", "#7a2617"][(h >> 3) % 5];
@@ -498,8 +492,8 @@ details.desc p { margin: 0; padding: 0 12px 12px; color: #5a4329; font-size: 14p
     return `<svg viewBox="0 0 8 8" aria-hidden="true">${o}</svg>`;
   };
   const agoText = (min) => min < 1 ? "только что" : min < 60 ? `${min} мин. назад` : `${Math.floor(min / 60)} ч. назад`;
-  function renderFeed(list, demo) {
-    $("#recentNote").hidden = !demo;
+  function renderFeed(list) {
+    $("#feedEmpty").hidden = list.length > 0;
     $("#feed").innerHTML = list.slice(0, 8).map(p => {
       const it = ALL.find(x => x.id === p.item) || { name: p.item, tier: "#ffb35c" };
       return `<li>${headSprite(p.nick)}<div class="who"><b>${p.nick.replace(/</g, "&lt;")}</b> <span>купил</span></div>
@@ -507,8 +501,8 @@ details.desc p { margin: 0; padding: 0 12px 12px; color: #5a4329; font-size: 14p
     }).join("");
   }
   if (CONFIG.purchasesUrl) {
-    fetch(CONFIG.purchasesUrl).then(r => r.json()).then(list => renderFeed(list.map(p => ({ ...p, ago: Math.round((Date.now() / 1000 - p.time) / 60) })), false)).catch(() => renderFeed(DEMO, true));
-  } else renderFeed(DEMO, true);
+    fetch(CONFIG.purchasesUrl).then(r => r.json()).then(list => renderFeed(list.map(p => ({ ...p, ago: Math.round((Date.now() / 1000 - p.time) / 60) })))).catch(() => renderFeed([]));
+  } else renderFeed([]);
 
   /* ============ IP, онлайн ============ */
   $("#ipText").textContent = CONFIG.ip;
