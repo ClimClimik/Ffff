@@ -170,6 +170,11 @@ section.block { position: relative; z-index: 2; padding-block: 90px; }
 .dl-panel ol li::marker { color: var(--ice); font-weight: 800; }
 .dl-panel .note { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--ice-2); }
 .dl-panel .get { justify-self: start; }
+.ways { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 520px) { .ways { grid-template-columns: 1fr; } }
+.way { padding: 16px 18px; border-radius: 16px; border: 1px dashed var(--line-2); display: grid; gap: 4px; }
+.way b { color: #fff; font-size: 17px; }
+.way span { color: var(--ice-2); font-size: 14px; }
 
 /* donate placeholder */
 .frozen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -421,19 +426,19 @@ footer b { color: #fff; font-weight: 700; }
 
   /* Ссылки на скачивание — заменить при необходимости */
   const DOWNLOADS = {
-    android: { url: "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe", label: "Открыть Google Play",
-      steps: ["Открой ссылку и установи Minecraft.", "Если скачиваешь файл .apk — разреши установку из неизвестных источников: Настройки → Безопасность.", "Запусти игру и войди в аккаунт Microsoft, если попросит."] },
-    ios: { url: "https://apps.apple.com/app/minecraft/id479516143", label: "Открыть App Store",
-      steps: ["Открой ссылку в Safari и нажми «Загрузить».", "Дождись установки и запусти Minecraft.", "При первом запуске войди в аккаунт Microsoft."] },
-    windows: { url: "https://www.minecraft.net/download", label: "Открыть minecraft.net",
-      steps: ["Скачай Minecraft Launcher с сайта.", "Установи лаунчер и войди в аккаунт Microsoft.", "Выбери «Minecraft for Windows» и нажми «Установить»."] },
+    android: { url: "https://mcpehub.org/download-mcpe/10-minecraft-pocket-edition-115.html", label: "Скачать для Android",
+      steps: ["Открой ссылку и скачай файл Minecraft (.apk).", "Открой скачанный файл. Если телефон спросит — разреши установку из этого источника.", "Установи и запусти игру."] },
+    ios: { methods: ["Способ 1", "Способ 2"] },
+    windows: { methods: ["Способ 1", "Способ 2"] },
   };
   const panel = $("#dlPanel"), tabs = [...document.querySelectorAll(".dl-tabs [role=tab]")];
   const showOs = (btn, focus) => {
     tabs.forEach(t => { const on = t === btn; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
     panel.setAttribute("aria-labelledby", btn.id);
     const d = DOWNLOADS[btn.dataset.os];
-    panel.innerHTML = `<ol>${d.steps.map(x => `<li>${x}</li>`).join("")}</ol>
+    panel.innerHTML = d.methods
+      ? `<div class="ways">${d.methods.map(m => `<div class="way"><b>${m}</b><span>В разработке</span></div>`).join("")}</div>`
+      : `<ol>${d.steps.map(x => `<li>${x}</li>`).join("")}</ol>
       <a class="btn get" href="${d.url}" target="_blank" rel="noopener">${d.label}</a>
       <p class="note">После установки вернись к шагам выше и добавь сервер <b>${addr}</b>.</p>`;
     if (focus) btn.focus();
