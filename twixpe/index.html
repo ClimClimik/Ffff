@@ -176,6 +176,24 @@ section.block { position: relative; z-index: 2; padding-block: 90px; }
 .soon span { color: var(--ice); font-size: 14px; }
 @media (max-width: 860px) { .ice-card:nth-child(n+2) { display: none; } }
 
+/* recent purchases */
+.feed { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.feed:empty { display: none; }
+@media (max-width: 720px) { .feed { grid-template-columns: 1fr; } }
+.feed li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); box-shadow: 0 0 0 1px var(--line) inset; }
+.feed li svg { width: 44px; height: 44px; border-radius: 10px; image-rendering: pixelated; }
+.feed .who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed .who b { color: #fff; } .feed .who span { color: var(--ice-2); }
+.feed .what { font: 400 14px var(--display); color: #fff; }
+.feed time { grid-column: 2 / -1; margin-top: -10px; font-size: 12px; color: var(--ice-2); }
+.feed-empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 44px 20px; border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.01)); box-shadow: 0 0 0 1px var(--line) inset; }
+.feed-empty[hidden] { display: none; }
+.feed-empty svg { width: 42px; height: 42px; color: var(--ice); opacity: .8; animation: spin 24s linear infinite; }
+.feed-empty b { font: 400 20px var(--display); color: #fff; }
+.feed-empty span { color: var(--ice); }
+
 /* contacts placeholder */
 .contact { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 34px; border-radius: 26px;
   background: radial-gradient(80% 140% at 100% 0%, rgba(160, 195, 230, .16), transparent 60%), linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.01));
@@ -288,7 +306,7 @@ footer b { color: #fff; font-weight: 700; }
       <div class="orb-wrap" aria-hidden="true">
         <div class="ring"></div><div class="ring r2"></div>
         <div class="orb"><svg class="big-flake"><use href="#flake"/></svg></div>
-        <div class="stat s1"><b>PE</b>Bedrock-версия</div>
+        <div class="stat s1"><b>PE</b>Pocket Edition</div>
         <div class="stat s2"><b id="orbOnline">❄</b>зимний сезон</div>
       </div>
     </div>
@@ -302,8 +320,7 @@ footer b { color: #fff; font-weight: 700; }
     <div class="wrap">
       <div class="head">
         <div class="kicker">Как начать</div>
-        <h2>Четыре шага до сугробов</h2>
-        <p>Нужен Minecraft Bedrock: на телефоне его называют Pocket Edition.</p>
+        <h2>Четыре шага до сервера</h2>
       </div>
       <div class="steps">
         <div class="step"><b>Открой Minecraft</b><span>Android, iPhone, iPad или Windows 10/11.</span></div>
@@ -340,6 +357,21 @@ footer b { color: #fff; font-weight: 700; }
     </div>
   </section>
 
+  <section class="block reveal" id="recent">
+    <div class="wrap">
+      <div class="head">
+        <div class="kicker">Магазин</div>
+        <h2>Недавние покупки</h2>
+      </div>
+      <ul class="feed" id="feed"></ul>
+      <div class="feed-empty" id="feedEmpty">
+        <svg aria-hidden="true"><use href="#flake"/></svg>
+        <b>Пока пусто</b>
+        <span>Здесь будут появляться последние покупки игроков.</span>
+      </div>
+    </div>
+  </section>
+
   <section class="block reveal" id="contacts">
     <div class="wrap">
       <div class="contact">
@@ -356,7 +388,7 @@ footer b { color: #fff; font-weight: 700; }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> TwixPE · twixpe.ru</span>
+    <span>© <span id="year">2026</span> TwixPE · twixpe.ru · Все права защищены</span>
     <span>Сайт создан для проекта TwixPE. Разработчик — <b>Клим Ващенко</b></span>
   </div>
 </footer>
@@ -366,7 +398,7 @@ footer b { color: #fff; font-weight: 700; }
 <script>
 (() => {
   document.documentElement.classList.add("js");
-  const CONFIG = { host: "twixpe.ru", port: 19132 };
+  const CONFIG = { host: "twixpe.ru", port: 19132, purchasesUrl: "" };
   const $ = (s) => document.querySelector(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -387,6 +419,25 @@ footer b { color: #fff; font-weight: 700; }
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(d => { if (!d.online) return; const n = d.players?.online ?? 0; $("#liveOnline").textContent = n; $("#orbOnline").textContent = n; $("#live").hidden = false; })
     .catch(() => {});
+
+  /* Недавние покупки: CONFIG.purchasesUrl — JSON-массив [{nick, item, time}] (time — unix-секунды).
+     Пока адрес не указан, показывается «Пока пусто». */
+  const headSprite = (nick) => {
+    let h = 0; for (const ch of nick) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const P = { H: ["#3a2a1c", "#1a1410", "#c9a24a", "#6e4728", "#d8dde3"][h % 5], S: ["#c99a6e", "#b07850", "#e0b48a", "#8a5a3a"][(h >> 3) % 4], E: "#14181f", W: "#f4f7fb", M: "#7a4a30" };
+    const rows = ["HHHHHHHH", "HHHHHHHH", "HSSSSSSH", "SSSSSSSS", "SWESSEWS", "SSSSSSSS", "SSSMMSSS", "SSSSSSSS"];
+    let o = ""; rows.forEach((r, y) => [...r].forEach((c, x) => { o += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${P[c]}"/>`; }));
+    return `<svg viewBox="0 0 8 8" aria-hidden="true">${o}</svg>`;
+  };
+  const ago = (min) => min < 1 ? "только что" : min < 60 ? `${min} мин. назад` : min < 1440 ? `${Math.floor(min / 60)} ч. назад` : `${Math.floor(min / 1440)} дн. назад`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function renderFeed(list) {
+    $("#feedEmpty").hidden = list.length > 0;
+    $("#feed").innerHTML = list.slice(0, 8).map(p => `<li>${headSprite(p.nick)}<div class="who"><b>${esc(p.nick)}</b> <span>купил</span></div>
+      <span class="what">${esc(p.item)}</span><time>${ago(Math.max(0, Math.round((Date.now() / 1000 - p.time) / 60)))}</time></li>`).join("");
+  }
+  if (CONFIG.purchasesUrl) fetch(CONFIG.purchasesUrl).then(r => r.json()).then(renderFeed).catch(() => renderFeed([]));
+  else renderFeed([]);
 
   const words = ["TWIX PE", "twixpe.ru", "Pocket Edition", "Зимний сезон", "Заходи играть"];
   const row = $("#ticker");
