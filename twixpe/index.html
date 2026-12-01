@@ -103,17 +103,17 @@ button { font: inherit; color: inherit; }
 
 /* hero visual: frozen orb */
 .orb-wrap { position: relative; width: min(460px, 86vw); aspect-ratio: 1; }
-.orb { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+.orb { position: absolute; inset: 8%; border-radius: 50%; overflow: hidden;
   background:
-    radial-gradient(40% 40% at 35% 30%, rgba(255,255,255,.55), transparent 60%),
-    radial-gradient(70% 70% at 50% 55%, rgba(160, 195, 230, .22), rgba(20, 30, 45, .6) 70%),
-    conic-gradient(from 210deg, #1b2533, #3a4a5e, #1b2533, #4a5d73, #1b2533);
-  box-shadow: inset 0 0 60px rgba(200, 225, 250, .25), inset 0 -30px 80px rgba(0,0,0,.6), 0 40px 120px rgba(120, 160, 210, .18);
+    radial-gradient(45% 40% at 50% 22%, rgba(230, 248, 255, .55), transparent 65%),
+    radial-gradient(75% 75% at 50% 55%, rgba(60, 170, 255, .45), rgba(8, 30, 70, .75) 72%),
+    #0a1d3a;
+  box-shadow: inset 0 0 70px rgba(150, 220, 255, .35), inset 0 -40px 90px rgba(0, 10, 40, .7), 0 0 0 3px rgba(150, 220, 255, .55), 0 0 0 10px rgba(90, 180, 255, .12), 0 0 90px rgba(80, 180, 255, .55), 0 40px 160px rgba(60, 160, 255, .4);
   animation: float 7s ease-in-out infinite; }
 .orb::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 1px solid rgba(220,235,255,.18); }
 .orb-wrap .ring { position: absolute; inset: -6%; border-radius: 50%; border: 1px dashed rgba(200, 220, 245, .22); animation: spin 60s linear infinite; }
 .orb-wrap .ring.r2 { inset: -14%; border-style: solid; border-color: rgba(200, 220, 245, .08); animation-duration: 90s; animation-direction: reverse; }
-.orb .avatar { position: absolute; inset: 4%; width: 92%; height: 92%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(150, 215, 255, .35), 0 0 60px rgba(70, 170, 255, .45); }
+.logo-png { position: absolute; left: -9%; top: 1%; width: 118%; max-width: none; height: auto; z-index: 2; filter: drop-shadow(0 18px 30px rgba(0, 20, 60, .55)); animation: float 7s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-14px); } }
 .stat { position: absolute; padding: 10px 14px; border-radius: 14px; background: rgba(10, 16, 24, .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 0 0 1px var(--line-2) inset; font-size: 13px; color: var(--ice); white-space: nowrap; }
@@ -289,9 +289,8 @@ footer b { color: #fff; font-weight: 700; }
 
       <div class="orb-wrap">
         <div class="ring"></div><div class="ring r2"></div>
-        <div class="orb"><img class="avatar" src="logo.jpg" alt="TwixPE" width="460" height="460"></div>
-        <div class="stat s1" aria-hidden="true"><b>PE</b>Pocket Edition</div>
-        <div class="stat s2" aria-hidden="true"><b id="orbOnline">❄</b>зимний сезон</div>
+        <div class="orb"></div>
+        <picture><source srcset="logo.webp" type="image/webp"><img class="logo-png" src="logo.png" alt="TwixPE" width="760" height="640"></picture>
       </div>
     </div>
   </section>
@@ -402,7 +401,7 @@ footer b { color: #fff; font-weight: 700; }
 
   fetch(`https://api.mcsrvstat.us/bedrock/3/${encodeURIComponent(addr)}`)
     .then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { if (!d.online) return; const n = d.players?.online ?? 0; $("#liveOnline").textContent = n; $("#orbOnline").textContent = n; $("#live").hidden = false; })
+    .then(d => { if (!d.online) return; const n = d.players?.online ?? 0; $("#liveOnline").textContent = n; $("#live").hidden = false; })
     .catch(() => {});
 
   /* Недавние покупки: CONFIG.purchasesUrl — JSON-массив [{nick, item, time}] (time — unix-секунды).
