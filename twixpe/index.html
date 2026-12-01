@@ -158,6 +158,19 @@ section.block { position: relative; z-index: 2; padding-block: 90px; }
 .platform:hover { background: rgba(190, 215, 240, .14); }
 .platform svg { width: 18px; height: 18px; }
 
+/* download */
+.dl { margin-top: 34px; padding: 26px; border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.012)); box-shadow: 0 0 0 1px var(--line) inset; }
+.dl-title { margin: 0 0 16px; font: 800 22px var(--body); color: #fff; }
+.dl-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.3); box-shadow: 0 0 0 1px var(--line) inset; max-width: 100%; }
+.dl-tabs button { border: 0; cursor: pointer; padding: 9px 18px; border-radius: 10px; background: transparent; color: var(--ice); font: 700 15px var(--body); }
+.dl-tabs button[aria-selected="true"] { background: linear-gradient(180deg, #fff, #c9d7e5); color: #0b1119; }
+.dl-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 28px; align-items: start; margin-top: 20px; }
+@media (max-width: 720px) { .dl-panel { grid-template-columns: 1fr; } }
+.dl-panel ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; color: var(--frost); }
+.dl-panel ol li::marker { color: var(--ice); font-weight: 800; }
+.dl-panel .note { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--ice-2); }
+.dl-panel .get { justify-self: start; }
+
 /* donate placeholder */
 .frozen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 860px) { .frozen { grid-template-columns: 1fr; } }
@@ -294,13 +307,14 @@ footer b { color: #fff; font-weight: 700; }
         <div class="step"><b>Добавь сервер</b><span>Адрес <code class="js-host">twixpe.ru</code>, порт <code class="js-port">19132</code>.</span></div>
         <div class="step"><b>Заходи</b><span>Сервер появится в списке — подключайся.</span></div>
       </div>
-      <div class="platforms">
-        <a class="platform" href="https://play.google.com/store/apps/details?id=com.mojang.minecraftpe" target="_blank" rel="noopener">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2.5 1.3 9 8l-6.5 6.7c-.3-.2-.5-.6-.5-1V2.3c0-.4.2-.8.5-1zM10 9l1.8 1.8-7.9 4.5L10 9zm2.7-2.1 1.8 1c.6.4.6 1.3 0 1.7l-1.8 1L10.8 8l1.9-1.1zM3.9.7l7.9 4.5L10 7 3.9.7z"/></svg>Google Play</a>
-        <a class="platform" href="https://apps.apple.com/app/minecraft/id479516143" target="_blank" rel="noopener">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M11.2 8.5c0-1.7 1.4-2.5 1.5-2.6-.8-1.2-2-1.3-2.5-1.3-1-.1-2 .6-2.6.6-.5 0-1.4-.6-2.2-.6-1.2 0-2.2.7-2.8 1.7-1.2 2.1-.3 5.2.9 6.9.6.8 1.2 1.7 2.1 1.7.8 0 1.2-.5 2.2-.5s1.3.5 2.2.5 1.5-.9 2-1.7c.6-.9.9-1.8.9-1.9 0 0-1.7-.7-1.7-2.8zM9.6 3.4c.4-.5.8-1.3.7-2-.6 0-1.4.4-1.9 1-.4.4-.8 1.2-.7 1.9.7.1 1.4-.4 1.9-.9z"/></svg>App Store</a>
-        <a class="platform" href="https://www.minecraft.net/download" target="_blank" rel="noopener">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2.5 6.7 1.7v5.5H1zm6.4-.9L15 .5v6.7H7.4zM1 8h5.7v5.6L1 12.8zm6.4 0H15v6.6l-7.6-1z"/></svg>Windows</a>
+      <div class="dl" id="download">
+        <h3 class="dl-title">Скачать Minecraft</h3>
+        <div class="dl-tabs" role="tablist" aria-label="Платформа">
+          <button type="button" role="tab" id="t-android" aria-controls="dlPanel" aria-selected="true" data-os="android">Android</button>
+          <button type="button" role="tab" id="t-ios" aria-controls="dlPanel" aria-selected="false" data-os="ios" tabindex="-1">iOS</button>
+          <button type="button" role="tab" id="t-windows" aria-controls="dlPanel" aria-selected="false" data-os="windows" tabindex="-1">Windows</button>
+        </div>
+        <div class="dl-panel" id="dlPanel" role="tabpanel" aria-labelledby="t-android"></div>
       </div>
     </div>
   </section>
@@ -404,6 +418,32 @@ footer b { color: #fff; font-weight: 700; }
   }
   if (CONFIG.purchasesUrl) fetch(CONFIG.purchasesUrl).then(r => r.json()).then(renderFeed).catch(() => renderFeed([]));
   else renderFeed([]);
+
+  /* Ссылки на скачивание — заменить при необходимости */
+  const DOWNLOADS = {
+    android: { url: "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe", label: "Открыть Google Play",
+      steps: ["Открой ссылку и установи Minecraft.", "Если скачиваешь файл .apk — разреши установку из неизвестных источников: Настройки → Безопасность.", "Запусти игру и войди в аккаунт Microsoft, если попросит."] },
+    ios: { url: "https://apps.apple.com/app/minecraft/id479516143", label: "Открыть App Store",
+      steps: ["Открой ссылку в Safari и нажми «Загрузить».", "Дождись установки и запусти Minecraft.", "При первом запуске войди в аккаунт Microsoft."] },
+    windows: { url: "https://www.minecraft.net/download", label: "Открыть minecraft.net",
+      steps: ["Скачай Minecraft Launcher с сайта.", "Установи лаунчер и войди в аккаунт Microsoft.", "Выбери «Minecraft for Windows» и нажми «Установить»."] },
+  };
+  const panel = $("#dlPanel"), tabs = [...document.querySelectorAll(".dl-tabs [role=tab]")];
+  const showOs = (btn, focus) => {
+    tabs.forEach(t => { const on = t === btn; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+    panel.setAttribute("aria-labelledby", btn.id);
+    const d = DOWNLOADS[btn.dataset.os];
+    panel.innerHTML = `<ol>${d.steps.map(x => `<li>${x}</li>`).join("")}</ol>
+      <a class="btn get" href="${d.url}" target="_blank" rel="noopener">${d.label}</a>
+      <p class="note">После установки вернись к шагам выше и добавь сервер <b>${addr}</b>.</p>`;
+    if (focus) btn.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => showOs(t));
+    t.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); showOs(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length], true); } });
+  });
+  const ua = navigator.userAgent;
+  showOs(tabs[/iPhone|iPad|iPod/.test(ua) ? 1 : /Windows/.test(ua) ? 2 : 0]);
 
   const words = ["TWIXPE", "twixpe.ru", "Pocket Edition", "Зимний сезон", "Заходи играть"];
   const row = $("#ticker");
