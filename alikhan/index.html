@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Алихан Хасанов — официальный сайт</title>
+<meta name="description" content="Алихан Хасанов. 17 лет. Миллиардер из Уральска. Главный конкурент Илона Маска.">
+<meta property="og:title" content="Алихан Хасанов — самый молодой миллиардер планеты">
+<meta property="og:description" content="17 лет. 5 компаний. 10 машин. Илон Маск нервно курит в сторонке.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800;900&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0a08; --bg2:#14120e; --card:#1a1712; --line:#2e281d;
+    --gold:#d4af37; --gold2:#f5d77a; --text:#f3eee3; --muted:#a99f8b; --red:#ff4d4d; --green:#3ddc84;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  a{color:var(--gold2)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+  h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.1}
+  h2{font-size:clamp(30px,5vw,48px);margin-bottom:12px}
+  .gold{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .eyebrow{color:var(--gold);letter-spacing:.25em;text-transform:uppercase;font-size:12px;font-weight:700}
+  .sub{color:var(--muted);max-width:680px}
+  section{padding:80px 0;border-top:1px solid var(--line)}
+
+  /* ticker */
+  .ticker{background:var(--gold);color:#111;font-weight:800;font-size:14px;overflow:hidden;white-space:nowrap;position:sticky;top:0;z-index:50}
+  .ticker-track{display:inline-block;padding:8px 0;animation:tick 60s linear infinite}
+  .ticker span{margin:0 28px}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* nav */
+  nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
+  .logo{font-family:"Playfair Display";font-weight:900;font-size:22px;letter-spacing:.08em}
+  .links{display:flex;gap:18px;flex-wrap:wrap}
+  .links a{color:var(--muted);text-decoration:none;font-size:14px}
+  .links a:hover{color:var(--gold2)}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;padding:56px 0 80px}
+  .hero h1{font-size:clamp(46px,9vw,104px);font-weight:900;margin:14px 0}
+  .hero .tag{font-size:clamp(17px,2.2vw,21px);color:var(--muted);max-width:560px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+  .badge{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
+  .badge b{color:var(--text)}
+  .networth{margin-top:26px;padding:20px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,#1d180c,#0f0d09)}
+  .networth small{color:var(--muted);font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+  .nw{font-family:"Playfair Display";font-size:clamp(28px,5vw,46px);font-weight:800;font-variant-numeric:tabular-nums}
+  .nw-up{color:var(--green);font-size:13px;font-weight:700}
+  .portrait{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 0 80px rgba(212,175,55,.25)}
+  .portrait img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#3a2f12,#0e0c08 70%);text-align:center;padding:16px}
+  .ph .mono{font-family:"Playfair Display";font-weight:900;font-size:110px;line-height:1}
+  .ph p{color:var(--muted);font-size:13px;margin-top:8px}
+  .crown{position:absolute;top:-6px;right:14px;font-size:44px;transform:rotate(14deg);filter:drop-shadow(0 4px 8px #000)}
+  .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .btn{cursor:pointer;border:0;font:inherit;font-weight:800;padding:14px 22px;border-radius:12px;background:linear-gradient(90deg,var(--gold),var(--gold2));color:#141006}
+  .btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:34px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .stat .n{font-family:"Playfair Display";font-size:36px;font-weight:900}
+  .stat .l{color:var(--muted);font-size:13px}
+
+  /* timeline */
+  .timeline{position:relative;margin-top:40px;padding-left:28px}
+  .timeline:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),transparent)}
+  .ev{position:relative;margin-bottom:28px}
+  .ev:before{content:"";position:absolute;left:-27px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.2)}
+  .ev .y{font-weight:800;color:var(--gold2);font-size:14px}
+  .ev h3{font-size:22px;margin:2px 0 4px}
+  .ev p{color:var(--muted)}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:36px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.25s}
+  .card:hover{border-color:var(--gold);transform:translateY(-4px)}
+  .card .ic{font-size:36px}
+  .card h3{font-size:23px;margin:10px 0 4px}
+  .card .meta{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .card p{color:var(--muted);margin-top:8px;font-size:15px}
+  .val{margin-top:14px;font-weight:800;color:var(--green)}
+
+  /* cars */
+  .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:36px}
+  .car{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+  .car .num{position:absolute;top:12px;right:14px;color:var(--line);font-family:"Playfair Display";font-size:34px;font-weight:900}
+  .car .e{font-size:34px}
+  .car h3{font-size:18px;margin:8px 0 2px}
+  .car p{color:var(--muted);font-size:13.5px}
+  .car.fav{border-color:var(--gold);background:linear-gradient(135deg,#231d0d,var(--card))}
+
+  /* versus */
+  .vs-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin-top:36px;text-align:center}
+  .vs-head .who{font-family:"Playfair Display";font-size:clamp(20px,3.5vw,30px);font-weight:800}
+  .vs-head .x{font-family:"Playfair Display";font-size:44px;color:var(--red);font-weight:900}
+  table{width:100%;border-collapse:collapse;margin-top:22px;font-size:15px}
+  th,td{padding:14px 10px;border-bottom:1px solid var(--line);text-align:center}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+  td:first-child{text-align:left;color:var(--muted)}
+  td.win{color:var(--gold2);font-weight:800}
+  td.win:after{content:" 👑"}
+  .score{margin-top:22px;text-align:center;font-family:"Playfair Display";font-size:clamp(26px,5vw,40px);font-weight:900}
+  .table-wrap{overflow-x:auto}
+
+  /* quotes */
+  .quotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:36px}
+  blockquote{background:var(--card);border-left:3px solid var(--gold);border-radius:12px;padding:22px;font-family:"Playfair Display";font-size:21px;font-style:italic}
+  blockquote cite{display:block;margin-top:12px;font-family:Inter;font-style:normal;font-size:13px;color:var(--muted)}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px}
+  .gallery figure{aspect-ratio:1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);position:relative}
+  .gallery img{width:100%;height:100%;object-fit:cover;display:block}
+  .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px}
+  .gallery .ph .mono{font-size:46px}
+
+  /* china */
+  .cn{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin-top:30px}
+  .hanzi{font-size:clamp(60px,12vw,130px);font-weight:900;text-align:center;color:var(--red);line-height:1;text-shadow:0 0 40px rgba(255,77,77,.3)}
+  .hanzi small{display:block;font-size:15px;color:var(--muted);margin-top:14px;font-weight:500}
+  ul.facts{list-style:none;margin-top:16px}
+  ul.facts li{padding:10px 0;border-bottom:1px dashed var(--line);color:var(--muted)}
+  ul.facts li b{color:var(--text)}
+
+  footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+
+  /* modal + money rain */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal.on{display:flex}
+  .modal-box{background:var(--bg2);border:1px solid var(--gold);border-radius:18px;padding:28px;max-width:440px;text-align:center}
+  .modal-box h3{font-size:28px;margin-bottom:10px}
+  .modal-box p{color:var(--muted);margin-bottom:18px}
+  .bill{position:fixed;top:-60px;font-size:34px;z-index:90;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .portrait{max-width:420px;margin:0 auto;width:100%}
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .cn{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .gallery{grid-template-columns:repeat(2,1fr)}
+    .links{display:none}
+    section{padding:60px 0}
+    th,td{padding:12px 6px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+
+<div class="wrap">
+  <nav>
+    <div class="logo gold">KHASANOV</div>
+    <div class="links">
+      <a href="#bio">Биография</a>
+      <a href="#companies">Компании</a>
+      <a href="#cars">Автопарк</a>
+      <a href="#vs">VS Маск</a>
+      <a href="#china">Китай</a>
+      <a href="#gallery">Фото</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Официальный сайт · Уральск → Чжэнчжоу → Вселенная</div>
+      <h1><span class="gold">Алихан<br>Хасанов</span></h1>
+      <p class="tag">17 лет. Самый молодой миллиардер планеты. Основатель пяти компаний, владелец десяти суперкаров и главная головная боль Илона Маска.</p>
+      <div class="badges">
+        <span class="badge">🎂 <b>17 лет</b></span>
+        <span class="badge">🇰🇿 Родом из <b>Уральска</b></span>
+        <span class="badge">🇨🇳 Живёт в <b>Чжэнчжоу</b></span>
+        <span class="badge">📚 Учит <b>китайский</b></span>
+      </div>
+      <div class="networth">
+        <small>Состояние в реальном времени · Forbes в шоке</small>
+        <div class="nw gold" id="nw">$847 000 000 000</div>
+        <div class="nw-up">▲ Пока вы на сайте, Алихан заработал: <span id="earned">$0</span></div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="invest">💼 Стать инвестором</button>
+        <button class="btn ghost" id="rain">💸 Устроить денежный дождь</button>
+      </div>
+    </div>
+    <div class="portrait">
+      <span class="crown">👑</span>
+      <img src="photos/main.jpg" alt="Алихан Хасанов" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<div class=&quot;mono gold&quot;>АХ</div><p>Фото настолько дорогое,<br>что ещё загружается…</p>'}))">
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="n gold">17</div><div class="l">лет от роду</div></div>
+    <div class="stat"><div class="n gold">5</div><div class="l">компаний</div></div>
+    <div class="stat"><div class="n gold">10</div><div class="l">суперкаров</div></div>
+    <div class="stat"><div class="n gold">3</div><div class="l">яхты</div></div>
+    <div class="stat"><div class="n gold">1</div><div class="l">личный остров</div></div>
+    <div class="stat"><div class="n gold">0</div><div class="l">выходных</div></div>
+  </div>
+</div>
+
+<section id="bio">
+  <div class="wrap">
+    <div class="eyebrow">Биография</div>
+    <h2>Путь от Уральска <span class="gold">до вершины Forbes</span></h2>
+    <p class="sub">История о том, как обычный парень из Западного Казахстана к 17 годам заставил Илона Маска поставить будильник пораньше.</p>
+
+    <div class="timeline">
+      <div class="ev"><div class="y">2009 · 0 лет</div><h3>Родился в Уральске</h3><p>Врачи утверждают, что вместо крика новорождённый спокойно спросил: «Какая тут процентная ставка?». Первым словом Алихана было не «мама», а «дивиденды».</p></div>
+      <div class="ev"><div class="y">2015 · 6 лет</div><h3>Первый бизнес</h3><p>Открыл в детском саду торговлю жвачкой с наценкой 400%. Через месяц воспитательница работала на него менеджером по продажам.</p></div>
+      <div class="ev"><div class="y">2018 · 9 лет</div><h3>Монополия</h3><p>Захватил весь рынок жвачки и наклеек в школах Уральска. Антимонопольный комитет Казахстана приехал разбираться, но ушёл с франшизой.</p></div>
+      <div class="ev"><div class="y">2020 · 11 лет</div><h3>Ларёк → рынок</h3><p>На карманные деньги купил первый ларёк. Через год ему принадлежал весь рынок. Через два — рынок принадлежал ему, а он сам принадлежал только себе.</p></div>
+      <div class="ev"><div class="y">2022 · 13 лет</div><h3>Основал Khasanov Holdings</h3><p>Зарегистрировал холдинг, пока одноклассники регистрировались в Brawl Stars. Устав компании написал на обратной стороне дневника.</p></div>
+      <div class="ev"><div class="y">2023 · 14 лет</div><h3>Первый миллиард</h3><p>Отметил скромно: одной шаурмой. С тех пор утверждает, что шаурма — главный секрет его успеха, и ест её каждый день.</p></div>
+      <div class="ev"><div class="y">2024 · 15 лет</div><h3>Космос</h3><p>Из степи под Уральском стартовала первая ракета KhasanovX. Говорят, её видно было даже из Актобе. Сусликов на борту назначили почётными космонавтами.</p></div>
+      <div class="ev"><div class="y">2025 · 16 лет</div><h3>Маск заметил</h3><p>Илон Маск впервые написал о нём: «who is this kid??». Алихан не ответил — был занят покупкой очередной Bugatti.</p></div>
+      <div class="ev"><div class="y">2026 · 17 лет</div><h3>Переезд в Чжэнчжоу</h3><p>Переехал в Китай учить китайский язык. Официальная причина — образование. Неофициальная — «чтобы договориться с Китаем, нужно говорить с ним на одном языке».</p></div>
+      <div class="ev"><div class="y">20XX · будущее</div><h3>Покупка Марса</h3><p>Планирует выкупить Марс до того, как туда долетит Илон. Предварительный договор уже подписан. С марсианами.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="companies">
+  <div class="wrap">
+    <div class="eyebrow">Империя</div>
+    <h2>5 компаний <span class="gold">Алихана Хасанова</span></h2>
+    <p class="sub">Каждая из них в отдельности стоит больше, чем ВВП небольшой страны. Вместе — больше, чем ваши мечты.</p>
+
+    <div class="grid">
+      <div class="card"><div class="ic">🚀</div><div class="meta">Космос · Уральск</div><h3>KhasanovX</h3><p>Частная космическая компания. Первая в мире ракета с подогревом сидений, кальян-зоной и бешбармаком на борту. Ракеты приземляются сами и паркуются задом.</p><div class="val">Оценка: $310 млрд</div></div>
+      <div class="card"><div class="ic">🚗</div><div class="meta">Электромобили · Чжэнчжоу</div><h3>Hasla Motors</h3><p>Электрокары, которые заряжаются от харизмы владельца. Завод в Чжэнчжоу выпускает по машине каждые 4 секунды. Автопилот умеет торговаться на рынке.</p><div class="val">Оценка: $220 млрд</div></div>
+      <div class="card"><div class="ic">🏦</div><div class="meta">Финансы · Астана</div><h3>AliBank</h3><p>Единственный банк, где проценты по вкладу начисляет лично Алихан, когда у него хорошее настроение. Настроение у него хорошее всегда.</p><div class="val">Оценка: $140 млрд</div></div>
+      <div class="card"><div class="ic">🌯</div><div class="meta">Фастфуд · весь мир</div><h3>Shaurma Empire</h3><p>45 000 точек в 120 странах. Включая одну на МКС. Фирменный рецепт хранится в том же сейфе, что и ядерные коды, только охраняется лучше.</p><div class="val">Оценка: $95 млрд</div></div>
+      <div class="card"><div class="ic">🧠</div><div class="meta">Искусственный интеллект</div><h3>KhanAI</h3><p>Самый умный ИИ на планете. Умнее всех людей, кроме Алихана. На вопрос «кто лучше — Алихан или Маск?» отвечает за 0.0001 секунды.</p><div class="val">Оценка: $82 млрд</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="cars">
+  <div class="wrap">
+    <div class="eyebrow">Гараж</div>
+    <h2>Автопарк: <span class="gold">10 машин</span></h2>
+    <p class="sub">Прав пока нет — ему 17. Поэтому у каждой машины свой личный водитель. А у водителей — свои водители.</p>
+
+    <div class="cars">
+      <div class="car"><span class="num">01</span><div class="e">🏎️</div><h3>Bugatti Chiron</h3><p>Для поездок в магазин за хлебом. Быстро.</p></div>
+      <div class="car"><span class="num">02</span><div class="e">👑</div><h3>Rolls-Royce Phantom</h3><p>Для деловых встреч. Звёздное небо в салоне — настоящее, выкупил кусок космоса.</p></div>
+      <div class="car"><span class="num">03</span><div class="e">🐂</div><h3>Lamborghini Aventador</h3><p>Ярко-жёлтая. Чтобы в Чжэнчжоу знали, кто приехал.</p></div>
+      <div class="car"><span class="num">04</span><div class="e">🐎</div><h3>Ferrari SF90</h3><p>Подарок самому себе за пятёрку по китайскому.</p></div>
+      <div class="car"><span class="num">05</span><div class="e">⚡</div><h3>Koenigsegg Jesko</h3><p>Ни разу не ездил. Просто красиво стоит.</p></div>
+      <div class="car"><span class="num">06</span><div class="e">🧡</div><h3>McLaren P1</h3><p>Запасная. На случай, если остальные девять в химчистке.</p></div>
+      <div class="car"><span class="num">07</span><div class="e">🛡️</div><h3>Mercedes G63 Brabus</h3><p>Для поездок в Уральск к бабушке по степному бездорожью.</p></div>
+      <div class="car"><span class="num">08</span><div class="e">🎩</div><h3>Maybach S680</h3><p>Чтобы ехать сзади и думать о новых миллиардах.</p></div>
+      <div class="car"><span class="num">09</span><div class="e">📐</div><h3>Cybertruck</h3><p>Купил, чтобы поставить рядом с Hasla Motors и посмеяться.</p></div>
+      <div class="car fav"><span class="num">10</span><div class="e">❤️</div><h3>Лада Приора (тонированная)</h3><p>Самая любимая. С неё всё началось. Не продаётся ни за какие деньги.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="vs">
+  <div class="wrap">
+    <div class="eyebrow">Битва титанов</div>
+    <h2>Алихан Хасанов <span class="gold">vs</span> Илон Маск</h2>
+    <p class="sub">Независимое сравнение, проведённое независимым аналитическим агентством KhanAI (100% дочка Khasanov Holdings).</p>
+
+    <div class="vs-head">
+      <div class="who gold">Алихан</div>
+      <div class="x">VS</div>
+      <div class="who">Илон</div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Показатель</th><th>Алихан</th><th>Илон</th></tr></thead>
+      <tbody>
+        <tr><td>Возраст первого миллиарда</td><td class="win">14 лет</td><td>~31 год</td></tr>
+        <tr><td>Состояние</td><td class="win">$847 млрд + 1 доллар</td><td>$847 млрд</td></tr>
+        <tr><td>Ракеты</td><td class="win">С кальян-зоной</td><td>Без кальян-зоны</td></tr>
+        <tr><td>Китайский язык</td><td class="win">Учит в Чжэнчжоу</td><td>不会 (не умеет)</td></tr>
+        <tr><td>Шаурма в день</td><td class="win">3 шт.</td><td>0 шт.</td></tr>
+        <tr><td>Родной город</td><td class="win">Уральск</td><td>Претория</td></tr>
+        <tr><td>Лада Приора в гараже</td><td class="win">Есть</td><td>Нет</td></tr>
+        <tr><td>Соцсеть</td><td>Нет (не нужна)</td><td>Купил за $44 млрд</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="score"><span class="gold">7 : 0</span> · Илон, хорош 🤝</div>
+  </div>
+</section>
+
+<section id="china">
+  <div class="wrap">
+    <div class="eyebrow">Новая глава</div>
+    <h2>Чжэнчжоу, <span class="gold">Китай</span></h2>
+    <div class="cn">
+      <div>
+        <p class="sub">В 2026 году Алихан перебрался в Чжэнчжоу — один из крупнейших городов Китая — чтобы изучать китайский язык. Пока другие учат «你好», он учит «сколько стоит этот завод целиком».</p>
+        <ul class="facts">
+          <li>📖 Выучил <b>3 000 иероглифов</b>. 2 800 из них — цифры с нулями.</li>
+          <li>🏭 Построил завод Hasla Motors <b>прямо за общежитием</b>, чтобы не опаздывать на пары.</li>
+          <li>🥟 Каждый день ест <b>пельмени-цзяоцзы</b> и сравнивает их с бабушкиными. Бабушкины пока выигрывают.</li>
+          <li>👨‍🏫 Преподаватель китайского после первого урока <b>попросил у него работу</b>.</li>
+          <li>📱 В WeChat у него <b>больше контактов, чем людей в Уральске</b>.</li>
+        </ul>
+      </div>
+      <div class="hanzi">阿里汗<small>Ālǐhàn — «тот, кого боится Илон»<br>(перевод примерный, но по сути верный)</small></div>
+    </div>
+  </div>
+</section>
+
+<section id="quotes">
+  <div class="wrap">
+    <div class="eyebrow">Мудрость</div>
+    <h2>Цитаты <span class="gold">великого человека</span></h2>
+    <div class="quotes">
+      <blockquote>«Илон хочет на Марс. А я хочу, чтобы Марс захотел ко мне.»<cite>— Алихан Хасанов, интервью Forbes</cite></blockquote>
+      <blockquote>«Деньги не главное. Главное — их количество.»<cite>— на лекции в Гарварде, который он чуть не купил</cite></blockquote>
+      <blockquote>«Я учу китайский не для того, чтобы понимать Китай. А чтобы Китай понимал меня.»<cite>— Чжэнчжоу, 2026</cite></blockquote>
+      <blockquote>«Секрет успеха прост: вставай в 5 утра, ешь шаурму, не отвечай Маску.»<cite>— мастер-класс для миллиардеров</cite></blockquote>
+      <blockquote>«Уральск — это не город. Это стартап, из которого вышел я.»<cite>— на открытии памятника самому себе</cite></blockquote>
+      <blockquote>«Мне 17, а я уже устал быть богатым. Шучу. Не устал.»<cite>— из личного Telegram</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="eyebrow">Фотоархив</div>
+    <h2>Галерея <span class="gold">миллиардера</span></h2>
+    <p class="sub">Эксклюзивные кадры, за которые папарацци предлагали миллионы.</p>
+    <div class="gallery" id="gallery-grid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="logo gold" style="margin-bottom:10px">KHASANOV</p>
+    <p>© 2026 Khasanov Holdings. Все права защищены. И куплены.</p>
+    <p style="margin-top:10px">⚠️ Сайт создан исключительно в юмористических целях. Все факты, цифры, компании и цитаты выдуманы. Илон, без обид.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 class="gold" id="m-title">Заявка отклонена</h3>
+    <p id="m-text"></p>
+    <button class="btn" id="m-close">Понял, принял</button>
+  </div>
+</div>
+
+<script>
+  // ---- бегущая строка
+  const news = [
+    "СРОЧНО: Алихан Хасанов купил ещё одну Луну — первая была маловата",
+    "Илон Маск удалил твит после того, как Алихан поставил ему 👍",
+    "В Уральске открыли проспект имени Алихана Хасанова",
+    "Hasla Motors обогнала все автоконцерны мира по продажам за один вторник",
+    "Алихан сдал экзамен по китайскому на 101 балл из 100",
+    "Shaurma Empire открыла точку на МКС: очередь из космонавтов",
+    "Forbes: «Мы устали обновлять его состояние»",
+    "Чжэнчжоу предложил Алихану стать почётным мэром. Он подумает",
+  ];
+  const t = document.getElementById('ticker');
+  t.innerHTML = [...news, ...news].map(n => `<span>🔴 ${n}</span>`).join('');
+
+  // ---- счётчик состояния
+  const fmt = n => '$' + Math.floor(n).toLocaleString('ru-RU');
+  let worth = 847000000000, earned = 0;
+  const nwEl = document.getElementById('nw'), eEl = document.getElementById('earned');
+  setInterval(() => {
+    const d = 15000 + Math.random() * 60000;
+    worth += d; earned += d;
+    nwEl.textContent = fmt(worth);
+    eEl.textContent = fmt(earned);
+  }, 100);
+
+  // ---- модалка
+  const modal = document.getElementById('modal');
+  const answers = [
+    "Алихан не берёт чужие деньги. Он их раздаёт. Но вам пока не положено.",
+    "Минимальный порог входа — $10 млрд и одна шаурма. Шаурма у вас есть?",
+    "Ваша заявка передана в отдел KhanAI. ИИ посмеялся и закрыл её.",
+    "Мест нет. Последнее место инвестора занял Илон Маск. Шучу, его не взяли.",
+  ];
+  let ai = 0;
+  document.getElementById('invest').onclick = () => {
+    document.getElementById('m-text').textContent = answers[ai++ % answers.length];
+    modal.classList.add('on');
+  };
+  document.getElementById('m-close').onclick = () => modal.classList.remove('on');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('on'); };
+
+  // ---- денежный дождь
+  document.getElementById('rain').onclick = () => {
+    const items = ['💵','💰','💸','🪙','💎','🌯'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const b = document.createElement('div');
+        b.className = 'bill';
+        b.textContent = items[Math.floor(Math.random() * items.length)];
+        b.style.left = Math.random() * 100 + 'vw';
+        b.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 6000);
+      }, i * 50);
+    }
+  };
+
+  // ---- галерея: кладите фото в папку photos/ с именами 1.jpg … 6.jpg
+  const captions = [
+    "На встрече с инвесторами в Чжэнчжоу",
+    "Отдыхает после покупки завода",
+    "Думает, что бы ещё купить",
+    "Родной Уральск с высоты личного вертолёта",
+    "Урок китайского. Учитель нервничает",
+    "Илон, это тебе 👋",
+  ];
+  const g = document.getElementById('gallery-grid');
+  captions.forEach((c, i) => {
+    const f = document.createElement('figure');
+    const img = new Image();
+    img.alt = c;
+    img.loading = 'lazy';
+    img.src = `photos/${i + 1}.jpg`;
+    img.onerror = () => {
+      const ph = document.createElement('div');
+      ph.className = 'ph';
+      ph.innerHTML = '<div class="mono gold">АХ</div><p>Фото засекречено</p>';
+      img.replaceWith(ph);
+    };
+    f.appendChild(img);
+    const cap = document.createElement('figcaption');
+    cap.textContent = c;
+    f.appendChild(cap);
+    g.appendChild(f);
+  });
+</script>
+</body>
+</html>
